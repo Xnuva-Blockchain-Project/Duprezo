@@ -6,8 +6,12 @@ set +o pipefail
 
 BASE="$(cd "$(dirname "$0")" && pwd)"
 
-if [ -n "${XNUVA_CLI:-}" ]; then
+if [ -n "${DUPREZO_CLI:-}" ]; then
+    CLI="$DUPREZO_CLI"
+elif [ -n "${XNUVA_CLI:-}" ]; then
     CLI="$XNUVA_CLI"
+elif [ -x "$BASE/bin/duprezo-cli" ] && [ ! -x "$BASE/bin/xnuva-cli" ]; then
+    CLI="$BASE/bin/duprezo-cli"
 elif [ -x "$BASE/bin/xnuva-cli" ]; then
     CLI="$BASE/bin/xnuva-cli"
 elif [ -x "$BASE/build/bin/xnuva-cli" ]; then
@@ -109,7 +113,8 @@ usage()
     echo "      Mine exactly one block to a specific reward address."
     echo
     echo "Environment overrides:"
-    echo "  XNUVA_CLI=/path/to/xnuva-cli"
+    echo "  DUPREZO_CLI=/path/to/duprezo-cli (explicit candidate override)"
+    echo "  XNUVA_CLI=/path/to/xnuva-cli (legacy override)"
     echo "  XNUVA_DATADIR=/path/to/data"
     echo "  XNUVA_WALLET='wallet name'"
     echo
@@ -283,8 +288,8 @@ check_ready()
     GENESIS_SEEN=""
 
     if [ -z "$CLI" ] || [ ! -x "$CLI" ]; then
-        echo "STOP: xnuva-cli was not found."
-        echo "Set XNUVA_CLI=/path/to/xnuva-cli if needed."
+        echo "STOP: compatible RPC CLI was not found."
+        echo "Set DUPREZO_CLI or XNUVA_CLI to the intended executable."
         echo "MINING_READY=NO"
         return 1
     fi
