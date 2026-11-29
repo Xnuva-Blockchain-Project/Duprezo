@@ -31,10 +31,10 @@ QList<BitcoinUnit> BitcoinUnits::availableUnits()
 QString BitcoinUnits::longName(Unit unit)
 {
     switch (unit) {
-    case Unit::BTC: return QString("XNUV");
-    case Unit::mBTC: return QString("mXNUV");
-    case Unit::uBTC: return QString::fromUtf8("µXNUV");
-    case Unit::SAT: return QString("Prince");
+    case Unit::BTC: return QString("DPZE");
+    case Unit::mBTC: return QString("mDPZE");
+    case Unit::uBTC: return QString::fromUtf8("µDPZE");
+    case Unit::SAT: return QString("Princeps");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
@@ -44,8 +44,8 @@ QString BitcoinUnits::shortName(Unit unit)
     switch (unit) {
     case Unit::BTC: return longName(unit);
     case Unit::mBTC: return longName(unit);
-    case Unit::uBTC: return QString::fromUtf8("µXNUV");
-    case Unit::SAT: return QString("Prince");
+    case Unit::uBTC: return QString::fromUtf8("µDPZE");
+    case Unit::SAT: return QString("Princeps");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
@@ -53,10 +53,10 @@ QString BitcoinUnits::shortName(Unit unit)
 QString BitcoinUnits::description(Unit unit)
 {
     switch (unit) {
-    case Unit::BTC: return QString("XNUV");
-    case Unit::mBTC: return QString("Milli-XNUV (1 / 1" THIN_SP_UTF8 "000 XNUV)");
-    case Unit::uBTC: return QString::fromUtf8("Micro-XNUV (1 / 1" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000 XNUV)");
-    case Unit::SAT: return QString("Prince (1 / 100" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000 XNUV)");
+    case Unit::BTC: return QString("DPZE");
+    case Unit::mBTC: return QString("Milli-DPZE (1 / 1" THIN_SP_UTF8 "000 DPZE)");
+    case Unit::uBTC: return QString::fromUtf8("Micro-DPZE (1 / 1" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000 DPZE)");
+    case Unit::SAT: return QString("Princeps (1 / 100" THIN_SP_UTF8 "000" THIN_SP_UTF8 "000 DPZE)");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
