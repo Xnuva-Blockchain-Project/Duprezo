@@ -19,29 +19,35 @@
 
 const TranslateFn G_TRANSLATION_FUN{nullptr};
 
+#ifdef DUPREZO_EXPERIMENTAL_BINARY_NAMES
+#define COIN_EXEC_PREFIX "duprezo"
+#else
+#define COIN_EXEC_PREFIX "xnuva"
+#endif
+
 static constexpr auto HELP_USAGE = R"(Usage: %s [OPTIONS] COMMAND...
 
 Options:
-  -m, --multiprocess     Run multiprocess binaries xnuva-node, xnuva-gui.
-  -M, --monolithic       Run monolithic binaries xnuvad, xnuva-qt. (Default behavior)
+  -m, --multiprocess     Run multiprocess binaries )" COIN_EXEC_PREFIX R"(-node, )" COIN_EXEC_PREFIX R"(-gui.
+  -M, --monolithic       Run monolithic binaries )" COIN_EXEC_PREFIX R"(d, )" COIN_EXEC_PREFIX R"(-qt. (Default behavior)
   -v, --version          Show version information
   -h, --help             Show full help message
 
 Commands:
-  gui [ARGS]     Start GUI, equivalent to running 'xnuva-qt [ARGS]' or 'xnuva-gui [ARGS]'.
-  node [ARGS]    Start node, equivalent to running 'xnuvad [ARGS]' or 'xnuva-node [ARGS]'.
-  rpc [ARGS]     Call RPC method, equivalent to running 'xnuva-cli -named [ARGS]'.
-  wallet [ARGS]  Call wallet command, equivalent to running 'xnuva-wallet [ARGS]'.
-  tx [ARGS]      Manipulate hex-encoded transactions, equivalent to running 'xnuva-tx [ARGS]'.
+  gui [ARGS]     Start GUI, equivalent to running ')" COIN_EXEC_PREFIX R"(-qt [ARGS]' or ')" COIN_EXEC_PREFIX R"(-gui [ARGS]'.
+  node [ARGS]    Start node, equivalent to running ')" COIN_EXEC_PREFIX R"(d [ARGS]' or ')" COIN_EXEC_PREFIX R"(-node [ARGS]'.
+  rpc [ARGS]     Call RPC method, equivalent to running ')" COIN_EXEC_PREFIX R"(-cli -named [ARGS]'.
+  wallet [ARGS]  Call wallet command, equivalent to running ')" COIN_EXEC_PREFIX R"(-wallet [ARGS]'.
+  tx [ARGS]      Manipulate hex-encoded transactions, equivalent to running ')" COIN_EXEC_PREFIX R"(-tx [ARGS]'.
   help           Show full help message.
 )";
 
 static constexpr auto HELP_FULL = R"(
 Additional less commonly used commands:
   bench [ARGS]      Run bench command, equivalent to running 'bench_bitcoin [ARGS]'.
-  chainstate [ARGS] Run Xnuva kernel chainstate util, equivalent to running 'xnuva-chainstate [ARGS]'.
+  chainstate [ARGS] Run kernel chainstate util, equivalent to running ')" COIN_EXEC_PREFIX R"(-chainstate [ARGS]'.
   test [ARGS]       Run unit tests, equivalent to running 'test_bitcoin [ARGS]'.
-  test-gui [ARGS]   Run GUI unit tests, equivalent to running 'test_xnuva-qt [ARGS]'.
+  test-gui [ARGS]   Run GUI unit tests, equivalent to running 'test_bitcoin-qt [ARGS]'.
 )";
 
 static constexpr auto HELP_SHORT = R"(
@@ -83,11 +89,11 @@ int main(int argc, char* argv[])
                 return EXIT_FAILURE;
             }
         } else if (cmd.command == "gui") {
-            args.emplace_back(UseMultiprocess(cmd) ? "xnuva-gui" : "xnuva-qt");
+            args.emplace_back(UseMultiprocess(cmd) ? COIN_EXEC_PREFIX "-gui" : COIN_EXEC_PREFIX "-qt");
         } else if (cmd.command == "node") {
-            args.emplace_back(UseMultiprocess(cmd) ? "xnuva-node" : "xnuvad");
+            args.emplace_back(UseMultiprocess(cmd) ? COIN_EXEC_PREFIX "-node" : COIN_EXEC_PREFIX "d");
         } else if (cmd.command == "rpc") {
-            args.emplace_back("xnuva-cli");
+            args.emplace_back(COIN_EXEC_PREFIX "-cli");
             // Since "bitcoin rpc" is a new interface that doesn't need to be
             // backward compatible, enable -named by default so it is convenient
             // for callers to use a mix of named and unnamed parameters. Callers
@@ -95,19 +101,19 @@ int main(int argc, char* argv[])
             // that contain '=' characters, so -nonamed should rarely be needed.
             args.emplace_back("-named");
         } else if (cmd.command == "wallet") {
-            args.emplace_back("xnuva-wallet");
+            args.emplace_back(COIN_EXEC_PREFIX "-wallet");
         } else if (cmd.command == "tx") {
-            args.emplace_back("xnuva-tx");
+            args.emplace_back(COIN_EXEC_PREFIX "-tx");
         } else if (cmd.command == "bench") {
             args.emplace_back("bench_bitcoin");
         } else if (cmd.command == "chainstate") {
-            args.emplace_back("xnuva-chainstate");
+            args.emplace_back(COIN_EXEC_PREFIX "-chainstate");
         } else if (cmd.command == "test") {
             args.emplace_back("test_bitcoin");
         } else if (cmd.command == "test-gui") {
-            args.emplace_back("test_xnuva-qt");
+            args.emplace_back("test_bitcoin-qt");
         } else if (cmd.command == "util") {
-            args.emplace_back("xnuva-util");
+            args.emplace_back(COIN_EXEC_PREFIX "-util");
         } else {
             throw std::runtime_error(strprintf("Unrecognized command: '%s'", cmd.command));
         }
