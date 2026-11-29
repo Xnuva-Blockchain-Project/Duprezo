@@ -79,3 +79,27 @@ All six further translation pairs match exactly against the historical branding 
 - Missing seed context is distinct from invalid proof; allocation failure is a local resource error and must not be converted to invalid peer work.
 - Vendored header exposes V2 flag 128 and 32-byte hash output. Preserve upstream BSD-style licence notices and attribution in binary distributions. Exact upstream commit and full vendor tree comparison remain outstanding.
 - No production dependency substitution before byte-level equivalence and historical replay. Static audit remains partial.
+
+## Batch 3 — upstream reference and translation divergence
+Upstream tevador/RandomX tag v2.0.1 resolves to aaafe71322df6602c21a5c72937ac284724ae561. Five sampled files have identical Git blobs in the vendored tree and upstream tag:
+| Relative upstream path | Shared blob |
+|---|---|
+| src/randomx.cpp | 32790289eef2ba8f66641df1f8a19b0f6a0cdc89 |
+| src/configuration.h | aac8914e0e8a52319600169bcc64b6cd9c967565 |
+| src/randomx.h | 6307698318c167ce2fd648de93adae5a2c776f34 |
+| CMakeLists.txt | 3d34e2fe8c206af2fe09f52b5a1349cf64e958b6 |
+| LICENSE | b1572ae82433af4b6985acc80f8fdc7c8d1768b4 |
+Full recursive vendor comparison remains outstanding; do not infer full provenance from samples.
+
+### Translation batch 3
+| Catalogue | Baseline blob | Finding |
+|---|---|---|
+| bitcoin_de.ts | e9eb809589043dcf5df161086b8a8b082c8fb413 | Exact match |
+| bitcoin_el.ts | c020d24c81e7de9372dac0326831cfba83a7660b | Exact match |
+| bitcoin_eo.ts | e4bbabc5b01272ba4e4230ae9f656bbe13f3cb7b | Exact match |
+| bitcoin_es.ts | aa954703e5b72a01c6ec0daeed18953ecaadd925 | Exact match |
+| bitcoin_et.ts | d745b64db35ea1fa1ee7b5aa9972855295cd6142 | Exact match |
+| bitcoin_en.ts | 9444fdef16e7c04fda570adb634cf2dfb63e419f | Differs from historical 27ccee5f25b2f0f096826a3c0e80f299b4363fba |
+English catalogue comparison: both 6730 lines; unique-line comparison shows newer network wording replacing Bitcoin/bitcoin/bitcoins with XNUVA in connection plurals, synchronization, proxy, spending and payment descriptions. Historical wallet encryption warning and malware warning source strings remain present. Preserve current catalogue; no wholesale historical replacement. Full context/placeholder validation remains a localisation qualification requirement. Residual bitcoin: URI reference warrants review against actual URI parser, not blind substitution.
+
+Cumulative: 17 exact translation matches directly checked in batches 1–3, one divergent catalogue reviewed, plus earlier Breton match recorded in handover. No executable changes or runtime PASS.
