@@ -53,3 +53,29 @@ Earlier handover records askpassphrasedialog.cpp and bitcoin_br.ts as exact matc
 
 ## Outstanding
 Complete translation and emergency-branch comparison; inspect ancestor mining/security repairs in full; verify RandomX upstream provenance and shared-engine compatibility; audit wallet and RPC integration, remaining network parameters and historical chain identity; expand inventory and classify defects before executable changes. No mainnet activation, production migration, compilation or runtime PASS claimed. Preserve baseline; do not merge historical branches indiscriminately.
+
+## Additional static evidence — batch 2
+All six further translation pairs match exactly against the historical branding branch:
+| Catalogue | Shared blob |
+|---|---|
+| bitcoin_bs.ts | 706b4722b0ef5aaa5e942147d92446ccdf5ebf0f |
+| bitcoin_ca.ts | 5204505f8e783db90b60040a414801f79016b11e |
+| bitcoin_cmn.ts | 6cd9dcebba402912d0a11a767fce43a3b7e94e7d |
+| bitcoin_cs.ts | 0cdfa6918eb4eaa6955cbc09d49fac12aa0c4164 |
+| bitcoin_cy.ts | c34b7d54479e0ab1ee09d0fe75eddb395593dc61 |
+| bitcoin_da.ts | ed546e1c3573958d89ab5c98f8d3e2a2a735c9c2 |
+
+### RandomX additional protected inventory
+| Path | Blob |
+|---|---|
+| src/xnuva/randomx_seed_tracker.cpp | 03d529b44f34e3e2f17e6b3f66e22595679bba42 |
+| src/xnuva/randomx_context.h | c404a2d19cc168e1070047681a86cc3c411f42a3 |
+| src/xnuva/pow_validation.h | c7ca63250c7f821813bc8c91a7743a949cf87829 |
+| src/randomx/src/randomx.h | 6307698318c167ce2fd648de93adae5a2c776f34 |
+| src/randomx/LICENSE | b1572ae82433af4b6985acc80f8fdc7c8d1768b4 |
+
+- Sequential unindexed header tracker binds candidate ancestry to the accepted tip, records pending epoch seeds and refuses silent pending-state loss. Preserve this interface independently of indexed validation.
+- Validation cache is keyed by seed height AND block ID, with isolated VM per hash; mining VM is dedicated and sequential. Shared engine must preserve thread ownership and lifetime semantics.
+- Missing seed context is distinct from invalid proof; allocation failure is a local resource error and must not be converted to invalid peer work.
+- Vendored header exposes V2 flag 128 and 32-byte hash output. Preserve upstream BSD-style licence notices and attribution in binary distributions. Exact upstream commit and full vendor tree comparison remain outstanding.
+- No production dependency substitution before byte-level equivalence and historical replay. Static audit remains partial.
