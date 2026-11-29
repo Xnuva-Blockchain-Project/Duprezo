@@ -3,10 +3,10 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 BASE = "a055ca1d9d128aaa6809e470514a181354b6c848"
 SHARED = "97fbbed78b24f089cafb20c89d5fd42579077b4b"
@@ -64,6 +64,9 @@ def main():
             report["protected"][path] = {"baseline": old, "candidate": new, "match": old == new}
         if not all(x["match"] for x in report["protected"].values()):
             return 1
+        if not step("evidence_tests", [sys.executable, "-B", "-m", "unittest", "discover",
+                    "-s", coin / "contrib/duprezo", "-p", "test_qualification_evidence.py"]):
+            return 1
         if not step("vendor", [sys.executable, "-B", coin / "contrib/duprezo/verify_randomx_vendor.py",
                                coin, repos[2], repos[3]]):
             return 1
@@ -96,10 +99,20 @@ def main():
             if not path.is_file():
                 report["missing_binary"] = name
                 return 1
-            report["binaries"][name] = hashlib.file_digest(path.open("rb"), "sha256").hexdigest()
+            with path.open("rb") as handle:
+                report["binaries"][name] = hashlib.file_digest(handle, "sha256").hexdigest()
         ok = step("regression", ["ctest", "--test-dir", build, "--output-on-failure",
                    "--no-tests=error", "--parallel", "1", "--output-junit", out / "ctest.xml"])
-        return int(not ok)
+        junit = out / "ctest.xml"
+        if not junit.is_file():
+            report["regression_status"] = "BLOCKED: missing JUnit evidence"
+            return 1
+        cases = ET.parse(junit).getroot().findall(".//testcase")
+        executed = {case.get("name") for case in cases}
+        skipped = [case.get("name") for case in cases if case.find("skipped") is not None or case.get("status") in ("notrun", "disabled")]
+        failed = [case.get("name") for case in cases if case.find("failure") is not None or case.find("error") is not None]
+        report["regression_evidence"] = {"missing": sorted(names - executed), "skipped": skipped, "failed": failed}
+        return int(not ok or bool(names - executed) or bool(skipped) or bool(failed))
     finally:
         report["source_clean_after"] = not bool(git(coin, "status", "--porcelain", "--untracked-files=all"))
         report["shared_clean_after"] = not bool(git(shared, "status", "--porcelain", "--untracked-files=all"))
