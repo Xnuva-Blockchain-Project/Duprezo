@@ -330,11 +330,15 @@ def get_binary_paths(config):
     }
     # Set paths to bitcoin core binaries allowing overrides with environment
     # variables.
+    prefix = config["environment"].get("COIN_BINARY_PREFIX", "bitcoin")
+    if prefix not in ("bitcoin", "xnuva", "duprezo"):
+        raise ValueError(f"Unexpected configured binary prefix: {prefix}")
     for binary, env_variable_name in binaries.items():
+        filename = prefix + binary[len("bitcoin"):] if binary.startswith("bitcoin") else binary
         default_filename = os.path.join(
             config["environment"]["BUILDDIR"],
             "bin",
-            binary + config["environment"]["EXEEXT"],
+            filename + config["environment"]["EXEEXT"],
         )
         setattr(paths, env_variable_name.lower(), os.getenv(env_variable_name, default=default_filename))
     # BITCOIN_CMD environment variable can be specified to invoke bitcoin
