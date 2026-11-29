@@ -94,7 +94,7 @@ std::string LicenseInfo()
                      CLIENT_NAME, "<" CLIENT_URL ">")
                .translated +
            "\n" +
-           _("Xnuva Core is derived from Bitcoin Core v31.1.") + "\n" +
+           _("Duprezo Core continues Xnuva Core and is derived from Bitcoin Core v31.1.") + "\n" +
            strprintf(_("Upstream Bitcoin Core source is available from %s."), URL_SOURCE_CODE).translated +
            "\n" +
            "\n" +
