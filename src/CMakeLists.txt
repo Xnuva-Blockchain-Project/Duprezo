@@ -440,7 +440,6 @@ endif()
 # Xnuva public executable filenames.
 # Keep inherited Bitcoin Core CMake target names intact so upstream
 # maintenance remains auditable. Default filenames retain legacy compatibility.
-option(DUPREZO_EXPERIMENTAL_BINARY_NAMES "Use Duprezo filenames for isolated packaging qualification" OFF)
 set(_coin_binary_prefix xnuva)
 if(DUPREZO_EXPERIMENTAL_BINARY_NAMES)
   set(_coin_binary_prefix duprezo)
