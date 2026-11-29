@@ -99,6 +99,17 @@
         "WITH_USDT": "OFF",
         "WITH_QRENCODE": "OFF"
       }
+    },
+    {
+      "name": "duprezo-qt-review",
+      "displayName": "Duprezo Qt candidate (isolated branding qualification)",
+      "inherits": "xnuva-qt",
+      "binaryDir": "${sourceDir}/build_duprezo_qt_review",
+      "cacheVariables": {
+        "DUPREZO_EXPERIMENTAL_BINARY_NAMES": "ON",
+        "BUILD_GUI_TESTS": "ON",
+        "BUILD_TESTS": "ON"
+      }
     }
   ]
 }
