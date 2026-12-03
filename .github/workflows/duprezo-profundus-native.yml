@@ -1,0 +1,43 @@
+name: Duprezo Profundus native commonality
+on:
+  push:
+    branches: [development/duprezo-profundus]
+    paths:
+      - CMakeLists.txt
+      - src/chain.cpp
+      - ProfundusModulePins.json
+      - .github/workflows/duprezo-profundus-native.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ancestry-and-chainwork:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 100
+    steps:
+      - name: Install native build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build pkgconf python3 libevent-dev libboost-dev libsqlite3-dev libssl-dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Configure native source against exact shared pins
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cmake -G Ninja -S . -B /tmp/dpze-native -DCMAKE_BUILD_TYPE=Release -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=OFF -DWITH_CCACHE=OFF
+      - name: Build native test executable
+        run: cmake --build /tmp/dpze-native --parallel 2 --target test_bitcoin
+      - name: Qualify ancestry, target work and native proof of work
+        run: |
+          ctest --test-dir /tmp/dpze-native --parallel 1 --output-on-failure --no-tests=error -R '^(chain_tests|skiplist_tests|pow_tests|arith_uint256_tests)$' --output-junit /tmp/dpze-native-results.xml
+          python3 -B - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases=list(ET.parse("/tmp/dpze-native-results.xml").getroot().iter("testcase"))
+          expected={"chain_tests","skiplist_tests","pow_tests","arith_uint256_tests"}
+          assert len(cases)==len(expected) and {c.attrib["name"] for c in cases}==expected
+          assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+          PY
+          test -z "$(git status --porcelain --untracked-files=all)"
