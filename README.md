@@ -1,4 +1,22 @@
-# Xnuva Core
+# Duprezo (DPZE) — Profundus development
+
+**Profundus is the shared major-release programme of the six-currency XNUVA Blockchain Project.** This branch is a development candidate, not a published or production-qualified release. Duprezo is the continuation of the existing XNUVA (XNUV) blockchain, not a new chain or a coin swap.
+
+| Area | Profundus candidate |
+| --- | --- |
+| Proof of work | Existing RandomX V2; common engine qualified for isolated native mining |
+| Difficulty | Existing ASERT, unchanged |
+| Shared code | Pinned ancestry, target/chainwork, atomic amount, fee ratio, transaction structure and Merkle modules; P08 equivalence qualification pending |
+| Quantum Shield | Isolated validation and wallet recovery candidate; no live activation |
+| GUI | Duprezo Core, DPZE, Princeps/Principes; shared localisation candidate |
+| Compatibility | Existing genesis, chain history, addresses, wallets, network ports and configuration |
+| Final qualification | T620 offline full suite, independent historical replay, accounting, recovery and controlled network validation pending |
+
+Dependency versions are recorded in [ProfundusModulePins.json](ProfundusModulePins.json). Preparation for the T620 is described in [the Profundus qualification handover](doc/engineering-standards/DPZE-PROFUNDUS-009.md).
+
+The historical XNUVA release information below is retained for continuity. Legacy binaries, `xnuva:` payment URI, `.xnuva` data directory and `xnuva.conf` remain compatibility identifiers; do not rename or migrate a live wallet or node solely because of this development branch. No new production release or activation height is announced.
+
+## Historical Xnuva Core release reference
 
 ## Roman heritage rebrand — 25 November 2026
 
@@ -14,7 +32,7 @@ Xnuva (XNUV) is maintained by the XNUVA Blockchain Project at https://github.com
 - [Transparency policy](TRANSPARENCY.md)
 - [Machine-readable identity](project-identity.json)
 - [Plain-text AI reference](llms.txt)
-- [Official five-network register](https://europazeus.org/project-identity.html)
+- [Official project identity register](https://europazeus.org/project-identity.html)
 - [EZHScan explorer](https://ezhscan.com/) (coverage may vary; verify against a synced node)
 
 
@@ -30,7 +48,7 @@ Official project website: **https://europazeus.org/**
 
 Project white paper: **[Xnuva Blockchain Project — Technical White Paper](WHITEPAPER.md)**
 
-Current client release: **Xnuva Core v0.1.0**.
+Historical published client reference: **Xnuva Core v0.1.0**. Profundus is not yet released.
 
 ## ⚠️ Important Scam Warning
 
