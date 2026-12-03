@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 BASE = "a055ca1d9d128aaa6809e470514a181354b6c848"
 PROTECTED = [
     "src/kernel/chainparams.cpp", "src/chainparamsbase.cpp",
-    "src/consensus", "src/validation.cpp", "src/pow.cpp",
+    "src/validation.cpp", "src/pow.cpp",
     "src/xnuva/randomx.h", "src/xnuva/randomx.cpp",
     "src/xnuva/randomx_context.h", "src/xnuva/randomx_context.cpp",
     "src/xnuva/randomx_seed_tracker.cpp", "src/xnuva/pow_validation.h",
@@ -37,6 +37,10 @@ def main():
     p.add_argument("--resilience", required=True, type=Path)
     p.add_argument("--localisation", required=True, type=Path)
     p.add_argument("--quantumshield", required=True, type=Path)
+    p.add_argument("--amount", required=True, type=Path)
+    p.add_argument("--fee-ratio", required=True, type=Path)
+    p.add_argument("--tx-structure", required=True, type=Path)
+    p.add_argument("--merkle", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--jobs", type=int, default=2)
     a = p.parse_args()
@@ -53,6 +57,8 @@ def main():
         "MINING": a.mining.resolve(), "RESILIENCE": a.resilience.resolve(),
         "LOCALISATION": a.localisation.resolve(),
         "QUANTUMSHIELD_REFERENCE": a.quantumshield.resolve(),
+        "AMOUNT": a.amount.resolve(), "FEE_RATIO": a.fee_ratio.resolve(),
+        "TX_STRUCTURE": a.tx_structure.resolve(), "MERKLE": a.merkle.resolve(),
     }
     shared_pin = pins["RANDOMX"]
     vendor = json.loads((coin / "ProfundusModulePins.json").read_text())["vendor"]
@@ -60,7 +66,7 @@ def main():
              *native_modules.values()]
     if os.geteuid() == 0:
         p.error("Run qualification as an unprivileged user")
-    if len({coin, *native_modules.values(), repos[2], repos[3]}) != 10:
+    if len({coin, *native_modules.values(), repos[2], repos[3]}) != 14:
         p.error("Distinct source checkouts required")
     if any(out == repo or out.is_relative_to(repo) for repo in repos):
         p.error("Evidence and builds must be outside source repositories")
@@ -95,6 +101,18 @@ def main():
         report["steps"][name] = rc
         return rc == 0
     try:
+        # Allow only the explicitly reviewed P08 implementation substitutions.
+        reviewed = {
+            "src/consensus/tx_check.cpp": "5cacc81e9f52dbef8eac2e27b0eb481ae6617a73",
+            "src/consensus/merkle.cpp": "4b65b6c1ebcc80081563e3db4f663a36e1e972c2",
+            "src/util/feefrac.h": "28973dcc1a9b35e99927cc4f66912a4f4d386",
+        }
+        for path, expected in reviewed.items():
+            actual = git(coin, "rev-parse", a.candidate + ":" + path)
+            report["protected"][path] = {"reviewed": expected, "candidate": actual, "match": actual == expected}
+        others = git(coin, "diff", "--name-only", BASE, a.candidate, "--", "src/consensus",
+                     ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp")
+        report["protected"]["remaining_consensus"] = {"match": not bool(others), "changed": others.splitlines()}
         for path in PROTECTED:
             old = git(coin, "rev-parse", BASE + ":" + path)
             new = git(coin, "rev-parse", a.candidate + ":" + path)
@@ -132,7 +150,9 @@ def main():
         report["registered_tests"] = sorted(names)
         required = {"xnuva_shared_randomx_tests", "native_cpu_mining_tests",
                     "native_mainnet_mining_gate_tests", "profundus_adapter_tests",
-                    "profundus_wallet_recovery_tests", "test_bitcoin-qt"}
+                    "profundus_wallet_recovery_tests", "test_bitcoin-qt",
+                    "transaction_tests", "merkle_tests", "amount_tests", "feefrac_tests",
+                    "shared_consensus_equivalence_tests"}
         if not required <= names:
             report["missing_tests"] = sorted(required - names)
             return 1
