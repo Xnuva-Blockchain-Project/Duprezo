@@ -1,0 +1,51 @@
+name: Duprezo Profundus T620 preparation
+on:
+  push:
+    branches: [development/duprezo-profundus]
+    paths:
+      - contrib/duprezo/prepare_t620.py
+      - contrib/duprezo/qualify_source.py
+      - contrib/duprezo/Dockerfile.t620
+      - doc/engineering-standards/DPZE-PROFUNDUS-009.md
+      - .github/workflows/duprezo-profundus-t620-preparation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  preparation-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate acquisition and qualification interface
+        run: |
+          python3 -B contrib/duprezo/prepare_t620.py --help
+          python3 -B contrib/duprezo/qualify_source.py --help
+          python3 -B - <<'PY'
+          import ast, importlib.util, json, pathlib, re
+          root=pathlib.Path("contrib/duprezo")
+          for name in ("prepare_t620.py","qualify_source.py"):
+              ast.parse((root/name).read_text())
+          spec=importlib.util.spec_from_file_location("prepare",root/"prepare_t620.py")
+          module=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          data=json.loads(pathlib.Path("ProfundusModulePins.json").read_text())
+          pins={m["id"]:m for m in data["modules"]}
+          assert len(module.MODULES)==11 and len(pins)==13
+          source=(root/"qualify_source.py").read_text()
+          for key,(repo,flag) in module.MODULES.items():
+              assert pins[key]["repository"]=="Xnuva-Blockchain-Project/"+repo
+              assert re.fullmatch(r"[0-9a-f]{40}",pins[key]["revision"])
+              assert f'"{flag}"' in source
+          assert "FETCHCONTENT_FULLY_DISCONNECTED=ON" in source
+          assert "debian:trixie" in (root/"Dockerfile.t620").read_text()
+          assert "openssl" in (root/"Dockerfile.t620").read_text()
+          print("PASS: exact dependency interface and offline preparation contract")
+          PY
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'Preparation interface only; not a T620 build or runtime PASS.'
