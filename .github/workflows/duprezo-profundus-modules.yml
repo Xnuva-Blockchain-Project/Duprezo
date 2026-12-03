@@ -38,8 +38,8 @@ jobs:
               assert re.fullmatch(r"[0-9a-f]{40}",m["revision"])
               assert re.fullmatch(r"Xnuva-Blockchain-Project/[A-Za-z0-9-]+",m["repository"])
           rx=modules["RANDOMX"]["revision"]
-          assert rx in pathlib.Path("src/test/CMakeLists.txt").read_text()
-          assert rx in pathlib.Path("contrib/duprezo/qualify_source.py").read_text()
+          assert "duprezo_shared_header(RANDOMX Xnuva-RandomX-Engine xnuva_randomx/engine.h)" in pathlib.Path("CMakeLists.txt").read_text()
+          assert "pins[\"RANDOMX\"]" in pathlib.Path("contrib/duprezo/qualify_source.py").read_text()
           for v in p["vendor"].values():
               assert re.fullmatch(r"[0-9a-f]{40}",v)
               assert v in pathlib.Path("contrib/duprezo/verify_randomx_vendor.py").read_text()
