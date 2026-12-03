@@ -3,6 +3,7 @@ on:
   push:
     branches: [development/duprezo-profundus]
     paths:
+      - doc/engineering-standards/DPZE-PROFUNDUS-006.md
       - .github/workflows/duprezo-profundus-localisation.yml
       - src/test/xnuva_*tests.cpp
       - CMakeLists.txt
