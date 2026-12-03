@@ -30,6 +30,30 @@ def inventory(repo, commit, prefix=""):
     return result
 
 
+# Reviewed upstream-only export omissions, fixed to the exact pinned blobs.
+# No source, build, license or arbitrary documentation difference is allowed.
+EXPORT_OMISSIONS = {
+    b".gitattributes": b"2b93d4173d0b2ecda4240fc1eb7ba0cdfb8800cb",
+    b".gitignore": b"ec94c2c699a9fe45c3cd06edbda03ead6843cd45",
+    b"audits/Report-Kudelski.pdf": b"3b56e40e29f5c3e6dafa124c082b2bdcf169d0c3",
+    b"audits/Report-Quarkslab.pdf": b"d1e2dd7d5e4b1a5aceff7e380092b93e9f8d8f0f",
+    b"audits/Report-TrailOfBits.pdf": b"bc282e5c4ccd1bb207a16630d75dff8b9f18895a",
+    b"audits/Report-X41.pdf": b"cefb09ad0e3937d3b6c4e97e54a36167134e9daa",
+}
+
+
+def normalize_upstream(upstream, left, right):
+    normalized = dict(upstream)
+    for path, oid in EXPORT_OMISSIONS.items():
+        if upstream.get(path) != (b"100644", b"blob", oid):
+            raise ValueError("Unexpected upstream export entry: " + repr(path))
+        if path in left or path in right:
+            raise ValueError("Unexpected vendor export entry: " + repr(path))
+        del normalized[path]
+        print("Reviewed upstream-only omission:", repr(path), oid.decode())
+    return normalized
+
+
 def compare(label, left, right):
     differences = sorted(
         path for path in left.keys() | right.keys()
@@ -51,7 +75,7 @@ def main():
     try:
         duprezo = inventory(args.duprezo, BASE, "src/randomx")
         xnuva = inventory(args.xnuva, PIN, "src/randomx")
-        upstream = inventory(args.randomx, UPSTREAM)
+        upstream = normalize_upstream(inventory(args.randomx, UPSTREAM), duprezo, xnuva)
         results = [
             compare("Duprezo / shared vendor pin", duprezo, xnuva),
             compare("Duprezo / upstream", duprezo, upstream),
@@ -63,7 +87,7 @@ def main():
     if not all(results):
         print("REVIEW REQUIRED: differences must be classified; no equivalence claim")
         return 1
-    print("PASS: exact recursive Git entry equality only; not runtime qualification")
+    print("PASS: exact vendor equality and upstream equality after six pinned export omissions; not runtime qualification")
     return 0
 
 
