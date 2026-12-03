@@ -179,7 +179,7 @@ target_link_libraries(test_bitcoin
 option(DUPREZO_TEST_SHARED_RANDOMX "Enable experimental shared RandomX comparison tests" OFF)
 if(DUPREZO_TEST_SHARED_RANDOMX)
   set(DUPREZO_SHARED_RANDOMX_SOURCE "" CACHE PATH "Clean local checkout of pinned shared engine")
-  set(_duprezo_shared_pin "97fbbed78b24f089cafb20c89d5fd42579077b4b")
+  set(_duprezo_shared_pin "9140db3fa502c01dc7459729b582b2dc69ddb5da")
   if(NOT IS_DIRECTORY "${DUPREZO_SHARED_RANDOMX_SOURCE}")
     message(FATAL_ERROR "Explicit local shared RandomX checkout required")
   endif()
