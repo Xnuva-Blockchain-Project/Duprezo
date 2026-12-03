@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(xnuva_genesis_header_reference_vector)
     header.nBits = 0x207fffff;
     header.nNonce = 0;
 
-    const uint256 seed_block_id{
+    constexpr uint256 seed_block_id{
         "2d95b3b13732ae491122eaacd12098b2"
         "97ddbb0180f0f6bdfaeee555be491aae"
     };
