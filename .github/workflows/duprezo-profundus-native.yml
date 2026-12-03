@@ -5,16 +5,21 @@ on:
     paths:
       - CMakeLists.txt
       - src/chain.cpp
+      - src/node/cpu_mining.cpp
+      - src/node/cpu_mining.h
+      - src/test/native_cpu_mining_tests.cpp
+      - src/CMakeLists.txt
+      - src/test/CMakeLists.txt
       - ProfundusModulePins.json
       - .github/workflows/duprezo-profundus-native.yml
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  ancestry-and-chainwork:
+  native-commonality-and-mining:
     runs-on: ubuntu-24.04
     container: debian:trixie
-    timeout-minutes: 100
+    timeout-minutes: 120
     steps:
       - name: Install native build dependencies
         run: |
@@ -27,16 +32,16 @@ jobs:
       - name: Configure native source against exact shared pins
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          cmake -G Ninja -S . -B /tmp/dpze-native -DCMAKE_BUILD_TYPE=Release -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=OFF -DWITH_CCACHE=OFF
+          cmake -G Ninja -S . -B /tmp/dpze-native -DCMAKE_BUILD_TYPE=Release -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=OFF -DWITH_CCACHE=OFF -DDUPREZO_NATIVE_CPU_MINING=ON
       - name: Build native test executable
         run: cmake --build /tmp/dpze-native --parallel 2 --target test_bitcoin
-      - name: Qualify ancestry, target work and native proof of work
+      - name: Qualify ancestry, target work and isolated native mining
         run: |
-          ctest --test-dir /tmp/dpze-native --parallel 1 --output-on-failure --no-tests=error -R '^(chain_tests|skiplist_tests|pow_tests|arith_uint256_tests)$' --output-junit /tmp/dpze-native-results.xml
+          ctest --test-dir /tmp/dpze-native --parallel 1 --output-on-failure --no-tests=error -R '^(chain_tests|skiplist_tests|pow_tests|arith_uint256_tests|native_cpu_mining_tests|native_mainnet_mining_gate_tests)$' --output-junit /tmp/dpze-native-results.xml
           python3 -B - <<'PY'
           import xml.etree.ElementTree as ET
           cases=list(ET.parse("/tmp/dpze-native-results.xml").getroot().iter("testcase"))
-          expected={"chain_tests","skiplist_tests","pow_tests","arith_uint256_tests"}
+          expected={"chain_tests","skiplist_tests","pow_tests","arith_uint256_tests","native_cpu_mining_tests","native_mainnet_mining_gate_tests"}
           assert len(cases)==len(expected) and {c.attrib["name"] for c in cases}==expected
           assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
           PY
