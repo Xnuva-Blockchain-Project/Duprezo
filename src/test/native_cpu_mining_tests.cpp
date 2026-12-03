@@ -23,6 +23,7 @@ BOOST_AUTO_TEST_CASE(opt_in_and_continuous_randomx)
         LOCK(cs_main);
         BOOST_REQUIRE_EQUAL(m_node.chainman->ActiveChain().Height(),0);
     }
+    BOOST_REQUIRE(node::CpuMiningReady(m_node));
     node::CpuMiningSession miner(m_node,script,2);
     const auto deadline=std::chrono::steady_clock::now()+300s;
     while(miner.status().accepted<3 && std::chrono::steady_clock::now()<deadline) {
@@ -54,6 +55,19 @@ BOOST_AUTO_TEST_CASE(opt_in_and_continuous_randomx)
     for (int h=1;h<=height;++h)
         expected+=GetBlockSubsidy(h,m_node.chainman->GetConsensus());
     BOOST_CHECK_EQUAL(miner.status().accepted_coinbase_value,expected);
+}
+
+BOOST_AUTO_TEST_CASE(connected_genesis_gate)
+{
+    BOOST_REQUIRE(node::CpuMiningReady(m_node));
+    auto& manager=*m_node.chainman;
+    // Simulate the block-file index loading gate only in this disposable
+    // fixture; do not change consensus validity or chain parameters.
+    const bool indexed=manager.m_blockman.m_blockfiles_indexed.exchange(false);
+    const bool during_loading=node::CpuMiningReady(m_node);
+    manager.m_blockman.m_blockfiles_indexed.store(indexed);
+    BOOST_CHECK(!during_loading);
+    BOOST_CHECK(node::CpuMiningReady(m_node));
 }
 
 BOOST_AUTO_TEST_CASE(immediate_stop_and_restart)
