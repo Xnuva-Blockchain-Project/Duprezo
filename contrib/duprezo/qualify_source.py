@@ -31,6 +31,8 @@ def main():
     p.add_argument("--shared", required=True, type=Path)
     p.add_argument("--xnuva-reference", required=True, type=Path)
     p.add_argument("--randomx-reference", required=True, type=Path)
+    p.add_argument("--ancestry", required=True, type=Path, help="Clean pinned shared ancestry checkout")
+    p.add_argument("--target-work", required=True, type=Path, help="Clean pinned shared target-work checkout")
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--jobs", type=int, default=2)
     a = p.parse_args()
@@ -39,10 +41,13 @@ def main():
     coin = Path(__file__).resolve().parents[2]
     shared = a.shared.resolve()
     out = a.output.resolve()
-    repos = [coin, shared, a.xnuva_reference.resolve(), a.randomx_reference.resolve()]
+    ancestry = a.ancestry.resolve()
+    target_work = a.target_work.resolve()
+    pins = {m["id"]: m["revision"] for m in json.loads((coin / "ProfundusModulePins.json").read_text())["modules"]}
+    repos = [coin, shared, a.xnuva_reference.resolve(), a.randomx_reference.resolve(), ancestry, target_work]
     if any(out == repo or out.is_relative_to(repo) for repo in repos):
         p.error("Evidence and builds must be outside source repositories")
-    for repo, expected in [(coin, a.candidate), (shared, SHARED)]:
+    for repo, expected in [(coin, a.candidate), (shared, SHARED), (ancestry, pins["ANCESTRY"]), (target_work, pins["TARGET_WORK"])]:
         if git(repo, "rev-parse", "HEAD") != expected:
             p.error("Exact commit required: " + expected)
         if git(repo, "status", "--porcelain", "--untracked-files=all"):
@@ -80,6 +85,8 @@ def main():
                     "-DDUPREZO_EXPERIMENTAL_BINARY_NAMES=ON",
                     "-DDUPREZO_TEST_SHARED_RANDOMX=ON",
                     "-DDUPREZO_SHARED_RANDOMX_SOURCE=" + str(shared),
+                    "-DFETCHCONTENT_SOURCE_DIR_DPZE_ANCESTRY=" + str(ancestry),
+                    "-DFETCHCONTENT_SOURCE_DIR_DPZE_TARGET_WORK=" + str(target_work),
                     "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]):
             return 1
         if not step("compile", ["cmake", "--build", build, "--parallel", a.jobs]):
@@ -116,8 +123,9 @@ def main():
     finally:
         report["source_clean_after"] = not bool(git(coin, "status", "--porcelain", "--untracked-files=all"))
         report["shared_clean_after"] = not bool(git(shared, "status", "--porcelain", "--untracked-files=all"))
+        report["native_module_clean_after"] = all(not git(repo, "status", "--porcelain", "--untracked-files=all") and git(repo, "rev-parse", "HEAD") == pins[key] for repo, key in [(ancestry, "ANCESTRY"), (target_work, "TARGET_WORK")])
         (out / "qualification.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
-        if not report["source_clean_after"] or not report["shared_clean_after"]:
+        if not report["source_clean_after"] or not report["shared_clean_after"] or not report["native_module_clean_after"]:
             raise RuntimeError("Source checkout changed during qualification")
 
 if __name__ == "__main__":
