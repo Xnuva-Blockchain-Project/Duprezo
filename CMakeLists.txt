@@ -621,6 +621,54 @@ endif()
 add_subdirectory(test)
 add_subdirectory(doc)
 
+# Profundus: native header-only modules, pinned by the common manifest.
+# Only generic ancestry and fixed-width work arithmetic are adopted here.
+# ASERT, chain identity, subsidy and activation remain native to Duprezo.
+include(FetchContent)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/ProfundusModulePins.json" _duprezo_module_manifest)
+function(duprezo_shared_header id repo header)
+  string(JSON count LENGTH "${_duprezo_module_manifest}" modules)
+  math(EXPR last "${count} - 1")
+  set(pin "")
+  foreach(i RANGE 0 ${last})
+    string(JSON module_id GET "${_duprezo_module_manifest}" modules ${i} id)
+    if(module_id STREQUAL id)
+      string(JSON pin GET "${_duprezo_module_manifest}" modules ${i} revision)
+      string(JSON source_repo GET "${_duprezo_module_manifest}" modules ${i} repository)
+      if(NOT source_repo STREQUAL "Xnuva-Blockchain-Project/${repo}")
+        message(FATAL_ERROR "Unexpected repository for ${id}")
+      endif()
+      break()
+    endif()
+  endforeach()
+  string(LENGTH "${pin}" pin_length)
+  if(NOT pin_length EQUAL 40 OR NOT pin MATCHES "^[0-9a-f]+$")
+    message(FATAL_ERROR "Invalid or missing immutable pin: ${id}")
+  endif()
+  string(TOLOWER "dpze_${id}" name)
+  FetchContent_Declare(${name}
+    GIT_REPOSITORY "https://github.com/Xnuva-Blockchain-Project/${repo}.git"
+    GIT_TAG "${pin}"
+    GIT_SHALLOW FALSE
+    SOURCE_SUBDIR duprezo-header-only)
+  FetchContent_MakeAvailable(${name})
+  FetchContent_GetProperties(${name} SOURCE_DIR module_source)
+  find_package(Git REQUIRED)
+  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${module_source}" rev-parse HEAD
+    OUTPUT_VARIABLE actual OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE rc)
+  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${module_source}" status --porcelain --untracked-files=all
+    OUTPUT_VARIABLE dirty OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE status_rc)
+  if(NOT rc EQUAL 0 OR NOT status_rc EQUAL 0 OR NOT actual STREQUAL pin OR NOT dirty STREQUAL "")
+    message(FATAL_ERROR "Module checkout must be clean and pinned: ${id}")
+  endif()
+  if(NOT EXISTS "${module_source}/include/${header}")
+    message(FATAL_ERROR "Missing shared header: ${header}")
+  endif()
+  target_include_directories(core_interface INTERFACE "${module_source}/include")
+endfunction()
+duprezo_shared_header(ANCESTRY Xnuva-Blockchain-Ancestry chain/ancestry.h)
+duprezo_shared_header(TARGET_WORK Xnuva-PoW-Target-Chainwork consensus/pow/target_work.h)
+
 add_subdirectory(src)
 
 include(Maintenance)
