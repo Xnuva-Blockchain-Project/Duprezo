@@ -3,6 +3,7 @@ on:
   push:
     branches: [development/duprezo-profundus]
     paths:
+      - doc/engineering-standards/DPZE-PROFUNDUS-006.md
       - localisation/**
       - cmake/XnuvaIdentity.cmake
       - src/qt/**
@@ -46,7 +47,7 @@ jobs:
         run: |
           cmake --build /tmp/dpze-loc --parallel 2 --target src/qt/localisation/bitcoinqt/translations.cpp
           test -s /tmp/dpze-loc/src/qt/localisation/bitcoinqt/translations.cpp
-          cmake --build /tmp/dpze-loc --parallel 2 --target src/qt/CMakeFiles/bitcoinqt.dir/bitcoinunits.cpp.o
+          cmake --build /tmp/dpze-loc --parallel 2 --target bitcoinqt
           test -z "$(git status --porcelain --untracked-files=all)"
           test -z "$(git -C /tmp/dpze-loc/_deps/dpze_localisation-src status --porcelain --untracked-files=all)"
-          echo 'Resource generation and unit compilation only; full GUI qualification remains open.'
+          echo 'Resource generation and native GUI library compilation only; full GUI runtime qualification remains open.'
