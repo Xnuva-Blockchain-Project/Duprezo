@@ -1,0 +1,56 @@
+name: Duprezo Profundus shared consensus equivalence
+on:
+  push:
+    branches: [development/duprezo-profundus]
+    paths:
+      - src/consensus/tx_check.cpp
+      - src/consensus/merkle.cpp
+      - src/util/feefrac.h
+      - src/test/shared_consensus_equivalence_tests.cpp
+      - CMakeLists.txt
+      - ProfundusModulePins.json
+      - .github/workflows/duprezo-profundus-consensus-equivalence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  native-equivalence:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 120
+    steps:
+      - name: Install native dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build pkgconf python3 libevent-dev libboost-dev libsqlite3-dev libssl-dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact reviewed consensus delta
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          base=10ec804f4be0c0925e1c6c36d33b463c1539c105
+          git diff --exit-code "$base" HEAD -- src/consensus ':(exclude)src/consensus/tx_check.cpp' ':(exclude)src/consensus/merkle.cpp'
+          git diff --exit-code "$base" HEAD -- src/kernel/chainparams.cpp src/chainparamsbase.cpp src/validation.cpp src/pow.cpp src/xnuva/randomx.cpp src/xnuva/randomx_context.cpp src/randomx
+          test "$(git hash-object src/consensus/tx_check.cpp)" = 5cacc81e9f52dbef8eac2e27b0eb481ae6617a73
+          test "$(git hash-object src/consensus/merkle.cpp)" = 4b65b6c1ebcc80081563e3db4f663a36e1e972c2
+          test "$(git hash-object src/util/feefrac.h)" = 28973dcc1a9b35e99927cc4f24f66912a4f4d386
+          python3 -B contrib/duprezo/qualify_source.py --help
+      - name: Configure pinned shared modules
+        run: cmake -G Ninja -S . -B /tmp/dpze-equivalence -DCMAKE_BUILD_TYPE=Release -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=OFF -DWITH_CCACHE=OFF
+      - name: Build native tests
+        run: cmake --build /tmp/dpze-equivalence --parallel 2 --target test_bitcoin
+      - name: Run affected native and differential suites
+        run: |
+          ctest --test-dir /tmp/dpze-equivalence --parallel 1 --output-on-failure --no-tests=error -R '^(amount_tests|transaction_tests|merkle_tests|feefrac_tests|feerate_tests|shared_consensus_equivalence_tests)$' --output-junit /tmp/dpze-equivalence.xml
+          python3 -B - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases=list(ET.parse("/tmp/dpze-equivalence.xml").getroot().iter("testcase"))
+          required={"amount_tests","transaction_tests","merkle_tests","feefrac_tests","shared_consensus_equivalence_tests"}
+          assert required <= {c.attrib["name"] for c in cases}
+          assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+          PY
+          test -z "$(git status --porcelain --untracked-files=all)"
