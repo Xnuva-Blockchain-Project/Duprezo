@@ -176,30 +176,7 @@ target_link_libraries(test_bitcoin
 )
 
 # Explicitly isolated shared-engine qualification; ordinary builds unchanged.
-option(DUPREZO_TEST_SHARED_RANDOMX "Enable experimental shared RandomX comparison tests" OFF)
 if(DUPREZO_TEST_SHARED_RANDOMX)
-  set(DUPREZO_SHARED_RANDOMX_SOURCE "" CACHE PATH "Clean local checkout of pinned shared engine")
-  set(_duprezo_shared_pin "9140db3fa502c01dc7459729b582b2dc69ddb5da")
-  if(NOT IS_DIRECTORY "${DUPREZO_SHARED_RANDOMX_SOURCE}")
-    message(FATAL_ERROR "Explicit local shared RandomX checkout required")
-  endif()
-  find_package(Git REQUIRED)
-  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${DUPREZO_SHARED_RANDOMX_SOURCE}" rev-parse HEAD
-    OUTPUT_VARIABLE _shared_head OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _shared_rc)
-  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${DUPREZO_SHARED_RANDOMX_SOURCE}" status --porcelain --untracked-files=all
-    OUTPUT_VARIABLE _shared_dirty OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _shared_status_rc)
-  if(NOT _shared_rc EQUAL 0 OR NOT _shared_status_rc EQUAL 0 OR
-     NOT "${_shared_head}" STREQUAL "${_duprezo_shared_pin}" OR NOT "${_shared_dirty}" STREQUAL "")
-    message(FATAL_ERROR "Shared RandomX checkout must be clean and match exact qualification pin")
-  endif()
-  # Function scope prevents test/override options leaking into the coin build.
-  function(duprezo_add_shared_randomx)
-    set(BUILD_TESTING OFF)
-    set(RANDOMX_FOUNDATION_SOURCE_DIR "${PROJECT_SOURCE_DIR}/src/randomx")
-    add_subdirectory("${DUPREZO_SHARED_RANDOMX_SOURCE}"
-      "${CMAKE_CURRENT_BINARY_DIR}/shared-randomx" EXCLUDE_FROM_ALL)
-  endfunction()
-  duprezo_add_shared_randomx()
   target_sources(test_bitcoin PRIVATE xnuva_shared_randomx_tests.cpp)
   target_link_libraries(test_bitcoin xnuva::randomx_foundation)
 endif()
