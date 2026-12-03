@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Open Xnuva URI</string>
+   <string>Open Duprezo URI</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
