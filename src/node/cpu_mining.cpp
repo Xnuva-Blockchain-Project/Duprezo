@@ -13,6 +13,7 @@
 #include <rpc/blockchain.h>
 #include <script/script.h>
 #include <xnuva/randomx_context.h>
+#include <xnuva/shared_randomx_adapter.h>
 #include <xnuva/pow_validation.h>
 #include <util/chaintype.h>
 #include <util/signalinterrupt.h>
@@ -85,7 +86,7 @@ class NativeAdapter final : public Adapter {
     unsigned threads;
     std::shared_ptr<const Candidate> current;
     std::optional<xnuva::RandomXSeed> worker_seed;
-    std::vector<std::unique_ptr<xnuva::RandomXMiningHasher>> hashers;
+    std::unique_ptr<xnuva::shared_adapter::LightContext> shared_hasher;
     std::atomic<CAmount> accepted_coinbase_value{0};
 public:
     NativeAdapter(NodeContext& node, const CScript& script, unsigned count)
@@ -134,21 +135,21 @@ public:
         next->block.m_checked_merkle_root=false;
         next->block.m_checked_witness_commitment=false;
         next->id=next->block.GetHash().GetHex();
-        // Keep the inherited native V2 hashing path until the centrally
-        // unified engine is qualified. Each scheduler worker owns its VM.
+        // One centrally qualified immutable cache per seed, isolated VM
+        // per scheduler worker. Native validation remains independent.
         if (!worker_seed || next->seed < *worker_seed || *worker_seed < next->seed) {
-            hashers.clear();
+            shared_hasher.reset();
             worker_seed.reset();
-            for (unsigned w=0;w<threads;++w) {
-                if (stop.stop_requested() || chain.m_interrupt) return {};
-                hashers.push_back(std::make_unique<xnuva::RandomXMiningHasher>(next->seed));
-            }
+            if (stop.stop_requested() || chain.m_interrupt) return {};
+            shared_hasher=std::make_unique<xnuva::shared_adapter::LightContext>(
+                next->seed,xnuva::randomx_foundation::LightMode::Recommended,threads);
             worker_seed=next->seed;
         }
         auto reference=chain.m_blockman.RandomXContexts().Get(next->seed);
-        for (const auto& hasher:hashers)
-            if (hasher->HashHeader(next->block)!=reference->HashHeader(next->block))
-                throw std::runtime_error("mining/validation digest mismatch");
+        const auto expected=reference->HashHeader(next->block);
+        for (unsigned w=0;w<threads;++w)
+            if (shared_hasher->HashHeader(next->block,w)!=expected)
+                throw std::runtime_error("shared mining/native validation digest mismatch");
         // Preparation can take time. Re-evaluate readiness against the exact parent.
         if (stop.stop_requested() || !MiningReady(context, &next->block.hashPrevBlock)) return {};
         next->created=Clock::now();
@@ -162,7 +163,7 @@ public:
         const auto& job=static_cast<const Candidate&>(work);
         CBlockHeader header=static_cast<const CBlockHeader&>(job.block);
         header.nNonce=nonce;
-        auto proof=hashers.at(worker)->HashHeader(header);
+        auto proof=shared_hasher->HashHeader(header,worker);
         return CheckProofOfWork(proof,header.nBits,chain.GetConsensus());
     }
 
