@@ -3,6 +3,7 @@ on:
   push:
     branches: [development/duprezo-profundus]
     paths:
+      - src/test/xnuva_*tests.cpp
       - cmake/DuprezoQuantumShield.cmake
       - src/node/profundus_adapter.*
       - src/wallet/profundus_records.*
