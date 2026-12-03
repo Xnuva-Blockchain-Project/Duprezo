@@ -13,7 +13,7 @@
 
 namespace {
 
-const uint256 GENESIS_ID{
+constexpr uint256 GENESIS_ID{
     "2d95b3b13732ae491122eaacd12098b2"
     "97ddbb0180f0f6bdfaeee555be491aae"
 };
