@@ -483,6 +483,11 @@ if(BUILD_BENCH)
   add_subdirectory(bench)
 endif()
 
+if(DUPREZO_NATIVE_CPU_MINING)
+  target_sources(bitcoin_node PRIVATE node/cpu_mining.cpp)
+  target_link_libraries(bitcoin_node PRIVATE xnuva::mining)
+endif()
+
 if(BUILD_TESTS)
   add_subdirectory(test)
 endif()
