@@ -3,7 +3,9 @@ on:
   push:
     branches: [development/duprezo-profundus]
     paths:
+      - src/test/xnuva_*tests.cpp
       - CMakeLists.txt
+      - src/test/CMakeLists.txt
       - src/chain.cpp
       - src/node/cpu_mining.cpp
       - src/node/cpu_mining.h
