@@ -4,7 +4,9 @@
   "denzuve_reference": "13e23ecdb14da59d9ec204a69c5561d7a551e941",
   "randomx_exception": {
     "denzuve_revision": "908a466710c252cc7f19563018d0924f24658d5c",
-    "reason": "Diverged API: lacks LightMode, ResourceError, worker-indexed light hash and existing parent randomx target reuse. Retain Duprezo compatible pin; reconcile both shared branches before any future upgrade."
+    "reason": "Diverged API: lacks LightMode, ResourceError, worker-indexed light hash and existing parent randomx target reuse. Retain Duprezo compatible pin; reconcile both shared branches before any future upgrade.",
+    "resolution": "Unified shared engine centrally qualified: light worker, full-memory, cancellation and parent target compatibility. Native test-only adoption first.",
+    "unified_revision": "9140db3fa502c01dc7459729b582b2dc69ddb5da"
   },
   "vendor": {
     "xnuva_revision": "853a3171ece198f60b5125a16dca83d68a8f53c3",
@@ -14,8 +16,8 @@
     {
       "id": "RANDOMX",
       "repository": "Xnuva-Blockchain-Project/Xnuva-RandomX-Engine",
-      "revision": "97fbbed78b24f089cafb20c89d5fd42579077b4b",
-      "status": "existing-test-adapter"
+      "revision": "9140db3fa502c01dc7459729b582b2dc69ddb5da",
+      "status": "central-qualified-native-adoption-pending"
     },
     {
       "id": "MINING",
