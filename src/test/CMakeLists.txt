@@ -256,6 +256,15 @@ function(add_all_test_targets)
   endforeach()
 endfunction()
 
+if(DUPREZO_ENABLE_QUANTUMSHIELD)
+  target_sources(test_bitcoin PRIVATE
+    profundus_adapter_tests.cpp
+    profundus_wallet_recovery_tests.cpp
+    ../node/profundus_adapter.cpp
+    ../wallet/profundus_records.cpp)
+  target_link_libraries(test_bitcoin profundus_wallet_keys OpenSSL::Crypto bitcoin_wallet)
+endif()
+
 add_all_test_targets()
 
 install_binary_component(test_bitcoin INTERNAL)
