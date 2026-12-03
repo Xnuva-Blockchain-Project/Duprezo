@@ -22,6 +22,17 @@ add_subdirectory(univalue)
 
 # Xnuva: exact pinned RandomX v2.0.1 git-archive export.
 add_subdirectory(randomx EXCLUDE_FROM_ALL)
+if(DUPREZO_NATIVE_CPU_MINING OR DUPREZO_TEST_SHARED_RANDOMX)
+  # The central engine must reuse the existing verified vendor target.
+  function(duprezo_add_shared_randomx)
+    set(BUILD_TESTING OFF)
+    set(RANDOMX_FOUNDATION_SOURCE_DIR "${PROJECT_SOURCE_DIR}/src/randomx")
+    add_subdirectory("${duprezo_randomx_source}"
+      "${CMAKE_CURRENT_BINARY_DIR}/shared-randomx" EXCLUDE_FROM_ALL)
+  endfunction()
+  duprezo_add_shared_randomx()
+endif()
+
 if (ENABLE_IPC AND NOT WITH_EXTERNAL_LIBMULTIPROCESS)
   include(../cmake/libmultiprocess.cmake)
   add_libmultiprocess(ipc/libmultiprocess)
@@ -459,7 +470,7 @@ endif()
 
 if(DUPREZO_NATIVE_CPU_MINING)
   target_sources(bitcoin_node PRIVATE node/cpu_mining.cpp)
-  target_link_libraries(bitcoin_node PRIVATE xnuva::mining)
+  target_link_libraries(bitcoin_node PRIVATE xnuva::mining xnuva::randomx_foundation)
 endif()
 
 option(DUPREZO_ENABLE_QUANTUMSHIELD "Build isolated Quantum Shield compatibility tests" OFF)
