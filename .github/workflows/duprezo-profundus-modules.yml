@@ -3,6 +3,7 @@ on:
   push:
     branches: [development/duprezo-profundus]
     paths:
+      - .github/workflows/duprezo-profundus-localisation.yml
       - ProfundusModulePins.json
       - .github/workflows/duprezo-profundus-modules.yml
       - src/test/CMakeLists.txt
