@@ -9,7 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 BASE = "a055ca1d9d128aaa6809e470514a181354b6c848"
-SHARED = "97fbbed78b24f089cafb20c89d5fd42579077b4b"
+SHARED = "9140db3fa502c01dc7459729b582b2dc69ddb5da"
 PROTECTED = [
     "src/kernel/chainparams.cpp", "src/chainparamsbase.cpp",
     "src/consensus", "src/validation.cpp", "src/pow.cpp",
