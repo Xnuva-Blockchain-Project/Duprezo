@@ -237,7 +237,8 @@ endfunction()
 if(DUPREZO_ENABLE_QUANTUMSHIELD)
   target_sources(test_bitcoin PRIVATE
     profundus_adapter_tests.cpp
-    profundus_wallet_recovery_tests.cpp)
+    profundus_wallet_recovery_tests.cpp
+    profundus_native_wallet_tests.cpp)
   target_link_libraries(test_bitcoin profundus_wallet_keys OpenSSL::Crypto bitcoin_wallet)
 endif()
 
