@@ -3535,11 +3535,17 @@ static RPCHelpMan getquantumshieldinfo()
                 result.pushKV("chain",chainman.GetParams().GetChainTypeString());
                 result.pushKV("blocks",tip?tip->nHeight:-1);
                 result.pushKV("bestblockhash",tip?tip->GetBlockHash().GetHex():uint256{}.GetHex());
-                result.pushKV("fixture_enforcement_enabled",false);
+                result.pushKV("fixture_enforcement_enabled",
+                    chainman.GetParams().GetChainType()==ChainType::REGTEST &&
+                    chainman.m_options.profundus_regtest_enforcement);
             }
             result.pushKV("activation_status","not_configured");
             result.pushKV("legacy_outputs_protected",false);
+#ifdef DUPREZO_ENABLE_QUANTUMSHIELD
+            result.pushKV("candidate_native_paths_built",true);
+#else
             result.pushKV("candidate_native_paths_built",false);
+#endif
 #ifdef DUPREZO_QUANTUMSHIELD_WALLET_CANDIDATE
             result.pushKV("candidate_wallet_built",true);
 #else
