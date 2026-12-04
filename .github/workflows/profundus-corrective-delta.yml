@@ -30,7 +30,7 @@ jobs:
           python3 -B -c 'import ast,pathlib; ast.parse(pathlib.Path("contrib/duprezo/qualify_source.py").read_text())'
       - name: Configure full required native feature set
         run: |
-          cmake -G Ninja -S . -B /tmp/profundus-delta -DCMAKE_BUILD_TYPE=Release -DDUPREZO_TEST_SHARED_RANDOMX=ON -DDUPREZO_NATIVE_CPU_MINING=ON -DDUPREZO_ENABLE_QUANTUMSHIELD=ON -DDUPREZO_EXPERIMENTAL_BINARY_NAMES=ON -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=ON -DBUILD_GUI_TESTS=ON -DXNUVA_SHARED_LOCALISATION=ON -DWITH_CCACHE=OFF -DWITH_DBUS=OFF -DWITH_QRENCODE=OFF
+          cmake -G Ninja -S . -B /tmp/profundus-delta -DCMAKE_BUILD_TYPE=Release -DDUPREZO_TEST_SHARED_RANDOMX=ON -DDUPREZO_NATIVE_CPU_MINING=ON -DDUPREZO_ENABLE_QUANTUMSHIELD=ON -DDUPREZO_EXPERIMENTAL_BINARY_NAMES=ON -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_WALLET_TOOL=ON -DBUILD_TESTS=ON -DBUILD_GUI=ON -DBUILD_GUI_TESTS=ON -DXNUVA_SHARED_LOCALISATION=ON -DWITH_CCACHE=OFF -DWITH_DBUS=OFF -DWITH_QRENCODE=OFF
       - name: Compile corrective translation units only
         run: |
           python3 -B - <<'PY'
@@ -56,4 +56,10 @@ jobs:
           print("\n".join(chosen),flush=True)
           subprocess.run(["ninja","-C",build,"-j2",*chosen],check=True)
           PY
-          echo 'Compile-only evidence. No native test suites executed, no release qualification claimed.'
+      - name: Link the standalone wallet with native Quantum Shield enabled
+        run: |
+          grep -Fx 'DUPREZO_ENABLE_QUANTUMSHIELD:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
+          grep -Fx 'DUPREZO_NATIVE_CPU_MINING:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
+          grep -Fx 'BUILD_WALLET_TOOL:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
+          cmake --build /tmp/profundus-delta --parallel 2 --target bitcoin-wallet
+          echo 'Wallet link and corrective object evidence only; no runtime or release qualification claimed.'

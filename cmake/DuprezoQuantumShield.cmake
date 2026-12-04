@@ -58,5 +58,15 @@ if(ENABLE_WALLET)
   target_sources(bitcoin_wallet PRIVATE wallet/profundus_records.cpp)
   target_compile_definitions(bitcoin_wallet PRIVATE PROFUNDUS_NATIVE_WALLET_CUSTODY=1)
   target_link_libraries(bitcoin_wallet PRIVATE profundus_wallet_keys)
+  # Native custody uses node chainstate and mempool functions. Resolve both
+  # static archives for the standalone wallet utility without disabling custody
+  # or starting a node. Keep this linkage when targets are renamed for Profundus.
+  if(TARGET bitcoin-wallet)
+    if(CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED OR CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED)
+      target_link_libraries(bitcoin-wallet "$<LINK_GROUP:RESCAN,bitcoin_wallet,bitcoin_node>")
+    else()
+      target_link_libraries(bitcoin-wallet bitcoin_node bitcoin_wallet bitcoin_node)
+    endif()
+  endif()
   target_compile_definitions(bitcoin_node PRIVATE DUPREZO_QUANTUMSHIELD_WALLET_CANDIDATE=1)
 endif()
