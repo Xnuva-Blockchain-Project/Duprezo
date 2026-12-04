@@ -67,9 +67,9 @@ if("-Wtrailing-whitespace=any" IN_LIST warn_flags)
 endif()
 unset(warn_flags)
 
-# The bitcoinqt sources have to include headers in
+# The xnuva_core_gui sources have to include headers in
 # order to parse them to collect translatable strings.
-add_library(bitcoinqt STATIC EXCLUDE_FROM_ALL
+add_library(xnuva_core_gui STATIC EXCLUDE_FROM_ALL
   bantablemodel.cpp
   bantablemodel.h
   bitcoin.cpp
@@ -133,12 +133,17 @@ add_library(bitcoinqt STATIC EXCLUDE_FROM_ALL
   ${BITCOIN_QRC}
   ${BITCOIN_LOCALE_QRC}
 )
-target_compile_definitions(bitcoinqt
+add_library(xnuva::core_gui ALIAS xnuva_core_gui)
+add_library(bitcoinqt ALIAS xnuva_core_gui)
+if(XNUVA_LEGACY_ARCHIVE_NAMES)
+  set_target_properties(xnuva_core_gui PROPERTIES OUTPUT_NAME bitcoinqt)
+endif()
+target_compile_definitions(xnuva_core_gui
   PUBLIC
     QT_NO_KEYWORDS
     QT_USE_QSTRINGBUILDER
 )
-target_include_directories(bitcoinqt
+target_include_directories(xnuva_core_gui
   PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>
 )
@@ -146,12 +151,12 @@ set_property(SOURCE macnotificationhandler.mm
   # Ignore warnings "'NSUserNotificationCenter' is deprecated: first deprecated in macOS 11.0".
   APPEND PROPERTY COMPILE_OPTIONS -Wno-deprecated-declarations
 )
-target_link_libraries(bitcoinqt
+target_link_libraries(xnuva_core_gui
   PUBLIC
     Qt6::Widgets
   PRIVATE
     core_interface
-    bitcoin_cli
+    xnuva_core_cli
     leveldb
     Boost::headers
     $<TARGET_NAME_IF_EXISTS:QRencode::QRencode>
@@ -160,7 +165,7 @@ target_link_libraries(bitcoinqt
 )
 
 if(ENABLE_WALLET)
-  target_sources(bitcoinqt
+  target_sources(xnuva_core_gui
     PRIVATE
       addressbookpage.cpp
       addressbookpage.h
@@ -223,26 +228,26 @@ if(ENABLE_WALLET)
       walletview.cpp
       walletview.h
   )
-  target_link_libraries(bitcoinqt
+  target_link_libraries(xnuva_core_gui
     PRIVATE
-      bitcoin_wallet
+      xnuva_core_wallet
       Qt6::Network
   )
 endif()
 
 if(DUPREZO_NATIVE_CPU_MINING AND ENABLE_WALLET)
-  target_sources(bitcoinqt PRIVATE cpuminingdialog.cpp cpuminingdialog.h mininghashrateformat.h)
-  target_compile_definitions(bitcoinqt PUBLIC DUPREZO_NATIVE_CPU_MINING=1)
+  target_sources(xnuva_core_gui PRIVATE cpuminingdialog.cpp cpuminingdialog.h mininghashrateformat.h)
+  target_compile_definitions(xnuva_core_gui PUBLIC DUPREZO_NATIVE_CPU_MINING=1)
 endif()
 
 if(WITH_DBUS)
-  target_link_libraries(bitcoinqt PRIVATE Qt6::DBus)
+  target_link_libraries(xnuva_core_gui PRIVATE Qt6::DBus)
 endif()
 
 if(qt_lib_type STREQUAL "STATIC_LIBRARY")
   # We want to define static plugins to link ourselves, thus preventing
   # automatic linking against a "sane" set of default static plugins.
-  qt6_import_plugins(bitcoinqt
+  qt6_import_plugins(xnuva_core_gui
     EXCLUDE_BY_TYPE
       accessiblebridge
       platforms
@@ -263,14 +268,14 @@ endif()
 
 if(XNUVA_SHARED_LOCALISATION)
   include("${XNUVA_LOCALISATION_MODULE}/cmake/XnuvaLocalisation.cmake")
-  xnuva_add_localisation(bitcoinqt
+  xnuva_add_localisation(xnuva_core_gui
     IDENTITY "${PROJECT_SOURCE_DIR}/localisation/identity/duprezo.json"
     SOURCE_INVENTORY "${CMAKE_CURRENT_SOURCE_DIR}/locale/bitcoin_en.ts")
-  target_compile_definitions(bitcoinqt PRIVATE XNUVA_SHARED_LOCALISATION=1)
+  target_compile_definitions(xnuva_core_gui PRIVATE XNUVA_SHARED_LOCALISATION=1)
 else()
   add_subdirectory(locale)
 endif()
-target_compile_definitions(bitcoinqt PRIVATE
+target_compile_definitions(xnuva_core_gui PRIVATE
   XNUVA_DISPLAY_TICKER="${XNUVA_ID_ticker}"
   XNUVA_DISPLAY_BASE_UNIT="${XNUVA_ID_base_unit_singular}")
 
@@ -284,8 +289,8 @@ add_windows_application_manifest(bitcoin-qt)
 
 target_link_libraries(bitcoin-qt
   core_interface
-  bitcoinqt
-  bitcoin_node
+  xnuva_core_gui
+  xnuva_core_node
 )
 
 import_plugins(bitcoin-qt)
@@ -301,8 +306,8 @@ if(ENABLE_IPC)
   )
   target_link_libraries(bitcoin-gui
     core_interface
-    bitcoinqt
-    bitcoin_node
+    xnuva_core_gui
+    xnuva_core_node
     bitcoin_ipc
   )
   import_plugins(bitcoin-gui)

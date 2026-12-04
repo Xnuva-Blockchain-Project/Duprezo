@@ -102,6 +102,7 @@ endif()
 #=============================
 include(CMakeDependentOption)
 # When adding a new option, end the <help_text> with a full stop for consistency.
+option(XNUVA_LEGACY_ARCHIVE_NAMES "Use legacy private archive filenames" OFF)
 option(DUPREZO_EXPERIMENTAL_BINARY_NAMES "Use the approved Duprezo executable filenames" ON)
 option(BUILD_BITCOIN_BIN "Build bitcoin executable." ON)
 option(BUILD_DAEMON "Build bitcoind executable." ON)
