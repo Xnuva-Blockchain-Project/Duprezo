@@ -54,8 +54,8 @@ set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES
 
 project(XnuvaCore
   VERSION ${CLIENT_VERSION_MAJOR}.${CLIENT_VERSION_MINOR}.${CLIENT_VERSION_BUILD}
-  DESCRIPTION "Xnuva Blockchain Project client software"
-  HOMEPAGE_URL "https://europazeus.org/"
+  DESCRIPTION "Duprezo cryptocurrency client software"
+  HOMEPAGE_URL "https://github.com/Xnuva-Blockchain-Project/Duprezo"
   LANGUAGES NONE
 )
 
@@ -102,7 +102,7 @@ endif()
 #=============================
 include(CMakeDependentOption)
 # When adding a new option, end the <help_text> with a full stop for consistency.
-option(DUPREZO_EXPERIMENTAL_BINARY_NAMES "Use Duprezo filenames for isolated packaging qualification" OFF)
+option(DUPREZO_EXPERIMENTAL_BINARY_NAMES "Use the approved Duprezo executable filenames" ON)
 option(BUILD_BITCOIN_BIN "Build bitcoin executable." ON)
 option(BUILD_DAEMON "Build bitcoind executable." ON)
 option(BUILD_GUI "Build bitcoin-qt executable." OFF)
@@ -682,7 +682,7 @@ duprezo_shared_header(FEE_RATIO Xnuva-Fee-Ratio-Arithmetic util/fee_ratio_arithm
 duprezo_shared_header(TX_STRUCTURE Xnuva-Transaction-Structure consensus/tx_structure.h)
 duprezo_shared_header(MERKLE Xnuva-Merkle-Commitment consensus/merkle_reduction.h)
 
-option(DUPREZO_NATIVE_CPU_MINING "Build isolated regtest shared CPU mining candidate" OFF)
+option(DUPREZO_NATIVE_CPU_MINING "Build native shared CPU mining with canonical mainnet readiness checks" OFF)
 if(DUPREZO_NATIVE_CPU_MINING)
   duprezo_shared_header(RESILIENCE Xnuva-Difficulty-Resilience xnuva/resilience/controller.h)
   duprezo_shared_header(MINING Xnuva-Mining-Module xnuva/mining/engine.h)
