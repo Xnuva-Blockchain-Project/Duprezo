@@ -173,6 +173,8 @@ def main():
             report["protected"][new_path] = {"pre_rebranding": old, "reviewed_rebranding": expected, "candidate": new, "match": expected == new}
         if not all(x["match"] for x in report["protected"].values()):
             return 1
+        if not step("pow_consumer_audit", [sys.executable, "-B", coin / "contrib/duprezo/audit_pow_consumers.py"]):
+            return 1
         if not step("evidence_tests", [sys.executable, "-B", "-m", "unittest", "discover",
                     "-s", coin / "contrib/duprezo", "-p", "test_qualification_evidence.py"]):
             return 1

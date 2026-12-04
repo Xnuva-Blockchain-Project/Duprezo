@@ -66,3 +66,12 @@ new identities; RPC mining and benchmark also retain the historical baseline
 comparison. Older foundation/localisation workflows retain their original
 historical gates and are not current release qualification evidence. Full
 consumer audit, alias removal and production compilation remain outstanding.
+
+## R3C1 — remaining known consumers and fail-closed audit
+
+Peer-to-peer block processing and the three native mining/validation test helpers
+now use canonical PoW namespaces and includes. The source qualifier runs a
+tracked native/build-source consumer scan before configuration or compilation.
+No full checkout scan or compiler execution is claimed by this commit.
+Forwarding headers and aliases remain until the audit passes and the final
+alias-free candidate is compiled. Do not treat this as release qualification.

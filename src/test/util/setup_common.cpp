@@ -57,7 +57,7 @@
 #include <util/translation.h>
 #include <util/vector.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 #include <validationinterface.h>
 #include <walletinitinterface.h>
 
@@ -449,19 +449,19 @@ CBlock TestChain100Setup::CreateBlock(
 
     while (true) {
         const auto result{
-            xnuva::ValidateProofOfWork(
+            xnuva::consensus_pow::ValidateProofOfWork(
                 block,
                 pindex_prev,
                 m_node.chainman->GetConsensus(),
                 m_node.chainman->m_blockman.RandomXContexts())
         };
 
-        if (result == xnuva::PoWValidationResult::VALID) {
+        if (result == xnuva::consensus_pow::PoWValidationResult::VALID) {
             break;
         }
 
         if (result ==
-            xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+            xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
             throw std::runtime_error{
                 "RandomX TestChain100 seed unavailable"};
         }

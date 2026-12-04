@@ -14,7 +14,7 @@
 #include <test/util/script.h>
 #include <util/check.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 #include <validationinterface.h>
 #include <versionbits.h>
 
@@ -113,19 +113,19 @@ COutPoint MineBlock(const NodeContext& node, std::shared_ptr<CBlock>& block)
 
     while (true) {
         const auto result{
-            xnuva::ValidateProofOfWork(
+            xnuva::consensus_pow::ValidateProofOfWork(
                 *block,
                 pindex_prev,
                 chainman.GetConsensus(),
                 chainman.m_blockman.RandomXContexts())
         };
 
-        if (result == xnuva::PoWValidationResult::VALID) {
+        if (result == xnuva::consensus_pow::PoWValidationResult::VALID) {
             break;
         }
 
         if (result ==
-            xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+            xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
             throw std::runtime_error{
                 "RandomX MineBlock seed unavailable"};
         }

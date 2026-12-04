@@ -16,7 +16,7 @@
 #include <test/util/setup_common.h>
 #include <util/time.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 #include <validationinterface.h>
 
 #include <thread>
@@ -103,19 +103,19 @@ std::shared_ptr<CBlock> MinerTestingSetup::FinalizeBlock(std::shared_ptr<CBlock>
 
     while (true) {
         const auto result{
-            xnuva::ValidateProofOfWork(
+            xnuva::consensus_pow::ValidateProofOfWork(
                 *pblock,
                 prev_block,
                 Params().GetConsensus(),
                 m_node.chainman->m_blockman.RandomXContexts())
         };
 
-        if (result == xnuva::PoWValidationResult::VALID) {
+        if (result == xnuva::consensus_pow::PoWValidationResult::VALID) {
             break;
         }
 
         if (result ==
-            xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+            xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
             BOOST_FAIL(
                 "RandomX validation-block seed unavailable");
         }

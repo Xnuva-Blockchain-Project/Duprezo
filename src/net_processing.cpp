@@ -61,9 +61,9 @@
 #include <util/time.h>
 #include <util/trace.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
-#include <xnuva/randomx_context.h>
-#include <xnuva/randomx_seed_tracker.h>
+#include <consensus/pow/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
+#include <consensus/pow/pow_seed_tracker.h>
 
 #include <algorithm>
 #include <array>
@@ -409,7 +409,7 @@ struct Peer {
      * reorgs) **/
     std::unique_ptr<HeadersSyncState> m_headers_sync PT_GUARDED_BY(m_headers_sync_mutex) GUARDED_BY(m_headers_sync_mutex) {};
 
-    std::unique_ptr<xnuva::RandomXSequentialSeedTracker>
+    std::unique_ptr<xnuva::consensus_pow::RandomXSequentialSeedTracker>
         m_headers_sync_randomx
             PT_GUARDED_BY(m_headers_sync_mutex)
             GUARDED_BY(m_headers_sync_mutex) {};
@@ -2688,9 +2688,9 @@ enum class XnuvaHeaderSequencePoWResult {
 
 XnuvaHeaderSequencePoWResult ValidateXnuvaHeaderSequencePoW(
     std::span<const CBlockHeader> headers,
-    xnuva::RandomXSequentialSeedTracker& tracker,
+    xnuva::consensus_pow::RandomXSequentialSeedTracker& tracker,
     const Consensus::Params& consensus_params,
-    xnuva::RandomXLightContextCache& contexts)
+    xnuva::pow::RandomXLightContextCache& contexts)
 {
     for (const CBlockHeader& header : headers) {
         const auto seed{tracker.SeedForNext()};
@@ -2701,21 +2701,21 @@ XnuvaHeaderSequencePoWResult ValidateXnuvaHeaderSequencePoW(
 
         try {
             const auto result{
-                xnuva::ValidateRandomXProofOfWork(
+                xnuva::consensus_pow::ValidateRandomXProofOfWork(
                     header,
                     *seed,
                     consensus_params,
                     contexts)
             };
 
-            if (result == xnuva::PoWValidationResult::INVALID) {
+            if (result == xnuva::consensus_pow::PoWValidationResult::INVALID) {
                 return XnuvaHeaderSequencePoWResult::INVALID;
             }
 
-            if (result != xnuva::PoWValidationResult::VALID) {
+            if (result != xnuva::consensus_pow::PoWValidationResult::VALID) {
                 return XnuvaHeaderSequencePoWResult::LOCAL_ERROR;
             }
-        } catch (const xnuva::RandomXResourceError&) {
+        } catch (const xnuva::pow::RandomXResourceError&) {
             return XnuvaHeaderSequencePoWResult::LOCAL_ERROR;
         } catch (const std::exception&) {
             return XnuvaHeaderSequencePoWResult::LOCAL_ERROR;
@@ -2836,7 +2836,7 @@ bool PeerManagerImpl::IsContinuationOfLowWorkHeadersSync(
             }
 
             peer.m_headers_sync_randomx =
-                std::make_unique<xnuva::RandomXSequentialSeedTracker>(
+                std::make_unique<xnuva::consensus_pow::RandomXSequentialSeedTracker>(
                     *peer.m_headers_sync_randomx_anchor);
         }
 
@@ -2905,7 +2905,7 @@ bool PeerManagerImpl::IsContinuationOfLowWorkHeadersSync(
 bool PeerManagerImpl::TryLowWorkHeadersSync(Peer& peer, CNode& pfrom, const CBlockIndex& chain_start_header, std::vector<CBlockHeader>& headers)
 {
     auto randomx_tracker{
-        std::make_unique<xnuva::RandomXSequentialSeedTracker>(
+        std::make_unique<xnuva::consensus_pow::RandomXSequentialSeedTracker>(
             chain_start_header)
     };
 
