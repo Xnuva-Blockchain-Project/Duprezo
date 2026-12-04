@@ -682,7 +682,7 @@ duprezo_shared_header(FEE_RATIO Xnuva-Fee-Ratio-Arithmetic util/fee_ratio_arithm
 duprezo_shared_header(TX_STRUCTURE Xnuva-Transaction-Structure consensus/tx_structure.h)
 duprezo_shared_header(MERKLE Xnuva-Merkle-Commitment consensus/merkle_reduction.h)
 
-option(DUPREZO_NATIVE_CPU_MINING "Build native shared CPU mining with canonical mainnet readiness checks" OFF)
+option(DUPREZO_NATIVE_CPU_MINING "Build native shared CPU mining with canonical mainnet readiness checks" ON)
 if(DUPREZO_NATIVE_CPU_MINING)
   duprezo_shared_header(RESILIENCE Xnuva-Difficulty-Resilience xnuva/resilience/controller.h)
   duprezo_shared_header(MINING Xnuva-Mining-Module xnuva/mining/engine.h)
