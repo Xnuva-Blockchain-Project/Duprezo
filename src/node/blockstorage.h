@@ -18,7 +18,7 @@
 #include <streams.h>
 #include <sync.h>
 #include <uint256.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 #include <util/expected.h>
 #include <util/fs.h>
 #include <util/hasher.h>
@@ -299,7 +299,7 @@ private:
 
     BlockfileType BlockfileTypeForHeight(int height);
 
-    mutable xnuva::RandomXLightContextCache m_randomx_contexts{1};
+    mutable xnuva::pow::RandomXLightContextCache m_randomx_contexts{1};
 
     const kernel::BlockManagerOpts m_opts;
 
@@ -474,7 +474,7 @@ public:
      *
      * RandomXLightContextCache synchronizes its own LRU state.
      */
-    xnuva::RandomXLightContextCache& RandomXContexts() const
+    xnuva::pow::RandomXLightContextCache& RandomXContexts() const
     {
         return m_randomx_contexts;
     }

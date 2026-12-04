@@ -5,9 +5,9 @@
 #include <pow.h>
 #include <primitives/block.h>
 #include <uint256.h>
-#include <xnuva/pow_validation.h>
-#include <xnuva/randomx_context.h>
-#include <xnuva/randomx_seed_tracker.h>
+#include <consensus/pow/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
+#include <consensus/pow/pow_seed_tracker.h>
 
 #include <cstdint>
 
@@ -70,12 +70,12 @@ struct GenesisAnchor {
     }
 };
 
-xnuva::RandomXSeed RunBranchTo2113(
+xnuva::pow::RandomXSeed RunBranchTo2113(
     uint32_t branch_marker)
 {
     GenesisAnchor anchor{};
 
-    xnuva::RandomXSequentialSeedTracker
+    xnuva::consensus_pow::RandomXSequentialSeedTracker
         tracker{anchor.index};
 
     uint256 tip{GENESIS_ID};
@@ -122,7 +122,7 @@ BOOST_AUTO_TEST_CASE(seed_boundaries_match_frozen_schedule)
 {
     GenesisAnchor anchor{};
 
-    xnuva::RandomXSequentialSeedTracker
+    xnuva::consensus_pow::RandomXSequentialSeedTracker
         tracker{anchor.index};
 
     uint256 tip{GENESIS_ID};
@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(discontinuous_header_does_not_advance)
 {
     GenesisAnchor anchor{};
 
-    xnuva::RandomXSequentialSeedTracker
+    xnuva::consensus_pow::RandomXSequentialSeedTracker
         tracker{anchor.index};
 
     const int64_t height_before{
@@ -275,10 +275,10 @@ BOOST_AUTO_TEST_CASE(explicit_seed_validation_matches_direct_randomx)
             1)
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         contexts{2};
 
-    const xnuva::RandomXSeed seed{
+    const xnuva::pow::RandomXSeed seed{
         0,
         GENESIS_ID
     };
@@ -299,7 +299,7 @@ BOOST_AUTO_TEST_CASE(explicit_seed_validation_matches_direct_randomx)
     };
 
     const auto actual{
-        xnuva::ValidateRandomXProofOfWork(
+        xnuva::consensus_pow::ValidateRandomXProofOfWork(
             header,
             seed,
             params,
@@ -308,7 +308,7 @@ BOOST_AUTO_TEST_CASE(explicit_seed_validation_matches_direct_randomx)
 
     BOOST_CHECK_EQUAL(
         actual ==
-            xnuva::PoWValidationResult::VALID,
+            xnuva::consensus_pow::PoWValidationResult::VALID,
         expected);
 
     BOOST_CHECK(

@@ -13,9 +13,9 @@
 #include <random.h>
 #include <rpc/blockchain.h>
 #include <script/script.h>
-#include <xnuva/randomx_context.h>
-#include <xnuva/shared_randomx_adapter.h>
-#include <xnuva/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
+#include <crypto/pow/shared_randomx_adapter.h>
+#include <consensus/pow/pow_validation.h>
 #include <util/chaintype.h>
 #include <util/signalinterrupt.h>
 #include <validation.h>
@@ -109,7 +109,7 @@ bool MiningReady(NodeContext& node, const uint256* expected_parent = nullptr)
 
 struct Candidate final : Work {
     CBlock block;
-    xnuva::RandomXSeed seed{};
+    xnuva::pow::RandomXSeed seed{};
     Clock::time_point created;
 };
 
@@ -119,8 +119,8 @@ class NativeAdapter final : public Adapter {
     CScript reward;
     unsigned threads;
     std::shared_ptr<const Candidate> current;
-    std::optional<xnuva::RandomXSeed> worker_seed;
-    std::unique_ptr<xnuva::shared_adapter::LightContext> shared_hasher;
+    std::optional<xnuva::pow::RandomXSeed> worker_seed;
+    std::unique_ptr<xnuva::pow::shared_adapter::LightContext> shared_hasher;
     std::atomic<CAmount> accepted_coinbase_value{0};
 public:
     NativeAdapter(NodeContext& node, const CScript& script, unsigned count)
@@ -153,7 +153,7 @@ public:
             LOCK(cs_main);
             auto* tip=chain.ActiveChain().Tip();
             if (!tip || tip->GetBlockHash()!=next->block.hashPrevBlock) return {};
-            auto seed=xnuva::ResolveRandomXSeed(tip);
+            auto seed=xnuva::pow::ResolveRandomXSeed(tip);
             if (!seed) throw std::runtime_error("invalid contextual RandomX seed");
             next->seed=*seed;
             next->algorithm="RandomX V2";
@@ -175,7 +175,7 @@ public:
             shared_hasher.reset();
             worker_seed.reset();
             if (stop.stop_requested() || chain.m_interrupt) return {};
-            shared_hasher=std::make_unique<xnuva::shared_adapter::LightContext>(
+            shared_hasher=std::make_unique<xnuva::pow::shared_adapter::LightContext>(
                 next->seed,xnuva::randomx_foundation::LightMode::Recommended,threads);
             worker_seed=next->seed;
         }
@@ -214,7 +214,7 @@ public:
         }
         const CBlockIndex* parent=WITH_LOCK(cs_main, return chain.m_blockman.LookupBlockIndex(block.hashPrevBlock));
         if (!parent) return Submission::stale;
-        if (xnuva::ValidateProofOfWork(block,parent,chain.GetConsensus(),chain.m_blockman.RandomXContexts()) != xnuva::PoWValidationResult::VALID)
+        if (xnuva::consensus_pow::ValidateProofOfWork(block,parent,chain.GetConsensus(),chain.m_blockman.RandomXContexts()) != xnuva::consensus_pow::PoWValidationResult::VALID)
             throw std::runtime_error("local proof mismatch");
         if (stop.stop_requested() || !MiningReady(context, &block.hashPrevBlock)) return Submission::stale;
         const auto id=block.GetHash();

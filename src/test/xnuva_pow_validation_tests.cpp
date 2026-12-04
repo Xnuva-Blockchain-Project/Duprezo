@@ -5,8 +5,8 @@
 #include <pow.h>
 #include <primitives/block.h>
 #include <uint256.h>
-#include <xnuva/pow_validation.h>
-#include <xnuva/randomx_context.h>
+#include <consensus/pow/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <cstdint>
 #include <memory>
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(genesis_preserves_sha256d_pow)
         TestHeader()
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         contexts{2};
 
     const bool legacy_result{
@@ -122,7 +122,7 @@ BOOST_AUTO_TEST_CASE(genesis_preserves_sha256d_pow)
     };
 
     const auto result{
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             header,
             nullptr,
             params,
@@ -130,12 +130,12 @@ BOOST_AUTO_TEST_CASE(genesis_preserves_sha256d_pow)
     };
 
     BOOST_CHECK_EQUAL(
-        result == xnuva::PoWValidationResult::VALID,
+        result == xnuva::consensus_pow::PoWValidationResult::VALID,
         legacy_result);
 
     BOOST_CHECK(
         result !=
-        xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE);
+        xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE);
 }
 
 BOOST_AUTO_TEST_CASE(missing_branch_seed_is_not_invalid_pow)
@@ -156,16 +156,16 @@ BOOST_AUTO_TEST_CASE(missing_branch_seed_is_not_invalid_pow)
     previous.nHeight = 0;
     previous.phashBlock = nullptr;
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         contexts{2};
 
     BOOST_CHECK(
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             header,
             &previous,
             params,
             contexts) ==
-        xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE);
+        xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE);
 }
 
 BOOST_AUTO_TEST_CASE(randomx_result_matches_direct_reference)
@@ -181,11 +181,11 @@ BOOST_AUTO_TEST_CASE(randomx_result_matches_direct_reference)
         TestHeader()
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         contexts{2};
 
     const auto seed{
-        xnuva::ResolveRandomXSeed(
+        xnuva::pow::ResolveRandomXSeed(
             chain.At(0))
     };
 
@@ -207,7 +207,7 @@ BOOST_AUTO_TEST_CASE(randomx_result_matches_direct_reference)
     };
 
     const auto actual{
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             header,
             chain.At(0),
             params,
@@ -215,7 +215,7 @@ BOOST_AUTO_TEST_CASE(randomx_result_matches_direct_reference)
     };
 
     BOOST_CHECK_EQUAL(
-        actual == xnuva::PoWValidationResult::VALID,
+        actual == xnuva::consensus_pow::PoWValidationResult::VALID,
         expected);
 
     BOOST_CHECK(
@@ -232,11 +232,11 @@ BOOST_AUTO_TEST_CASE(randomx_accept_and_reject_vectors)
     SyntheticChain chain{0};
     chain.hashes[0] = GENESIS_ID;
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         contexts{2};
 
     const auto seed{
-        xnuva::ResolveRandomXSeed(
+        xnuva::pow::ResolveRandomXSeed(
             chain.At(0))
     };
 
@@ -302,20 +302,20 @@ BOOST_AUTO_TEST_CASE(randomx_accept_and_reject_vectors)
         "deterministic RandomX nonce window did not contain an invalid proof");
 
     BOOST_CHECK(
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             valid_header,
             chain.At(0),
             params,
             contexts) ==
-        xnuva::PoWValidationResult::VALID);
+        xnuva::consensus_pow::PoWValidationResult::VALID);
 
     BOOST_CHECK(
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             invalid_header,
             chain.At(0),
             params,
             contexts) ==
-        xnuva::PoWValidationResult::INVALID);
+        xnuva::consensus_pow::PoWValidationResult::INVALID);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

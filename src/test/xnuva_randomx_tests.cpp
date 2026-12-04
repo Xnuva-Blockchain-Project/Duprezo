@@ -2,7 +2,7 @@
 
 #include <primitives/block.h>
 #include <uint256.h>
-#include <xnuva/randomx.h>
+#include <crypto/pow/randomx.h>
 
 #include <span>
 #include <string>
@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(seed_height_contract)
 
     for (const auto& vector : vectors) {
         BOOST_CHECK_EQUAL(
-            xnuva::RandomXSeedHeight(vector.height),
+            xnuva::pow::RandomXSeedHeight(vector.height),
             vector.seed);
     }
 }
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(upstream_v2_reference_vector)
     };
 
     const uint256 hash{
-        xnuva::RandomXHashV2(
+        xnuva::pow::RandomXHashV2(
             std::as_bytes(input_chars),
             std::as_bytes(key_chars))
     };
@@ -108,13 +108,13 @@ BOOST_AUTO_TEST_CASE(xnuva_genesis_header_reference_vector)
         0x2d);
 
     const uint256 pow_hash{
-        xnuva::RandomXHeaderHashV2(
+        xnuva::pow::RandomXHeaderHashV2(
             header,
             seed_block_id)
     };
 
     const uint256 repeated{
-        xnuva::RandomXHeaderHashV2(
+        xnuva::pow::RandomXHeaderHashV2(
             header,
             seed_block_id)
     };

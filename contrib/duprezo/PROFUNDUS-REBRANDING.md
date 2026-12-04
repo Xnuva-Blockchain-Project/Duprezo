@@ -45,3 +45,13 @@ seed arithmetic, target comparison, cache logic or production call site is
 changed. Historical equivalence guards now check the pre-relocation historical
 blobs and exact reviewed canonical namespace substitutions. Compatibility
 headers remain until the checkout-wide consumer audit and compilation pass.
+
+## R3B2A — first consumer migration
+
+Native CPU mining, block storage and five existing PoW test translation units
+now use the canonical include paths and namespace names. These changes are
+identifier/include substitutions only; test expectations, mining algorithms,
+consensus parameters and module pins are unchanged. Protected validation,
+RPC mining and benchmark consumers remain for exact-identity guard review.
+Compatibility aliases and forwarding headers remain pending a checkout-wide
+consumer audit and compilation. This is not a T620 qualification pass.

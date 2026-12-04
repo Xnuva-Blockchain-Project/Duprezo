@@ -3,8 +3,8 @@
 #include <chain.h>
 #include <primitives/block.h>
 #include <uint256.h>
-#include <xnuva/randomx.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <future>
 #include <memory>
@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE(
     for (const auto& vector : vectors) {
 
         const auto seed{
-            xnuva::ResolveRandomXSeed(
+            xnuva::pow::ResolveRandomXSeed(
                 chain.At(
                     vector.candidate_height - 1))
         };
@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE(
     }
 
     BOOST_CHECK(
-        !xnuva::ResolveRandomXSeed(
+        !xnuva::pow::ResolveRandomXSeed(
             nullptr).has_value());
 }
 
@@ -177,12 +177,12 @@ BOOST_AUTO_TEST_CASE(
         SEED_2048_B;
 
     const auto seed_a{
-        xnuva::ResolveRandomXSeed(
+        xnuva::pow::ResolveRandomXSeed(
             branch_a.At(2112))
     };
 
     const auto seed_b{
-        xnuva::ResolveRandomXSeed(
+        xnuva::pow::ResolveRandomXSeed(
             branch_b.At(2112))
     };
 
@@ -209,18 +209,18 @@ BOOST_AUTO_TEST_CASE(
         ReferenceHeader()
     };
 
-    const xnuva::RandomXSeed seed{
+    const xnuva::pow::RandomXSeed seed{
         0,
         GENESIS_ID
     };
 
     const uint256 reference{
-        xnuva::RandomXHeaderHashV2(
+        xnuva::pow::RandomXHeaderHashV2(
             header,
             GENESIS_ID)
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         manager{1};
 
     const auto first{
@@ -273,22 +273,22 @@ BOOST_AUTO_TEST_CASE(
         std::as_bytes(input_chars)
     };
 
-    const xnuva::RandomXSeed seed_a{
+    const xnuva::pow::RandomXSeed seed_a{
         2048,
         SEED_2048_A
     };
 
-    const xnuva::RandomXSeed seed_b{
+    const xnuva::pow::RandomXSeed seed_b{
         2048,
         SEED_2048_B
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         manager{1};
 
     uint256 hash_a_first;
     std::weak_ptr<
-        const xnuva::RandomXLightCache
+        const xnuva::pow::RandomXLightCache
     > weak_a;
 
     {
@@ -355,12 +355,12 @@ BOOST_AUTO_TEST_CASE(
         std::as_bytes(input_chars)
     };
 
-    const xnuva::RandomXSeed seed{
+    const xnuva::pow::RandomXSeed seed{
         0,
         GENESIS_ID
     };
 
-    xnuva::RandomXLightContextCache
+    xnuva::pow::RandomXLightContextCache
         manager{1};
 
     const auto context{
@@ -408,11 +408,11 @@ BOOST_AUTO_TEST_CASE(
     BOOST_CHECK((
         std::is_base_of_v<
             std::runtime_error,
-            xnuva::RandomXResourceError>
+            xnuva::pow::RandomXResourceError>
     ));
 
     BOOST_CHECK_THROW(
-        xnuva::RandomXLightContextCache{0},
+        xnuva::pow::RandomXLightContextCache{0},
         std::invalid_argument);
 }
 

@@ -40,7 +40,7 @@
 #include <util/time.h>
 #include <util/translation.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 
 #include <cerrno>
 #include <compare>
@@ -469,14 +469,14 @@ bool BlockManager::LoadBlockIndex(const std::optional<uint256>& snapshot_blockha
 
         try {
             const auto pow_result{
-                xnuva::ValidateProofOfWork(
+                xnuva::consensus_pow::ValidateProofOfWork(
                     pindex->GetBlockHeader(),
                     pindex->pprev,
                     GetConsensus(),
                     m_randomx_contexts)
             };
 
-            if (pow_result == xnuva::PoWValidationResult::INVALID) {
+            if (pow_result == xnuva::consensus_pow::PoWValidationResult::INVALID) {
                 LogError(
                     "%s: RandomX proof of work failed for %s",
                     __func__,
@@ -485,14 +485,14 @@ bool BlockManager::LoadBlockIndex(const std::optional<uint256>& snapshot_blockha
             }
 
             if (pow_result ==
-                xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+                xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
                 LogError(
                     "%s: RandomX seed context unavailable for %s",
                     __func__,
                     pindex->ToString());
                 return false;
             }
-        } catch (const xnuva::RandomXResourceError& e) {
+        } catch (const xnuva::pow::RandomXResourceError& e) {
             LogError(
                 "%s: local RandomX resource failure loading %s: %s",
                 __func__,
@@ -1131,14 +1131,14 @@ bool BlockManager::ReadBlock(CBlock& block, const CBlockIndex& index) const
 
     try {
         const auto pow_result{
-            xnuva::ValidateProofOfWork(
+            xnuva::consensus_pow::ValidateProofOfWork(
                 block,
                 index.pprev,
                 GetConsensus(),
                 m_randomx_contexts)
         };
 
-        if (pow_result == xnuva::PoWValidationResult::INVALID) {
+        if (pow_result == xnuva::consensus_pow::PoWValidationResult::INVALID) {
             LogError(
                 "RandomX proof of work failed for indexed block %s",
                 index.GetBlockHash().ToString());
@@ -1146,13 +1146,13 @@ bool BlockManager::ReadBlock(CBlock& block, const CBlockIndex& index) const
         }
 
         if (pow_result ==
-            xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+            xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
             LogError(
                 "RandomX seed context unavailable for indexed block %s",
                 index.GetBlockHash().ToString());
             return false;
         }
-    } catch (const xnuva::RandomXResourceError& e) {
+    } catch (const xnuva::pow::RandomXResourceError& e) {
         LogError(
             "Local RandomX resource failure reading indexed block %s: %s",
             index.GetBlockHash().ToString(),
