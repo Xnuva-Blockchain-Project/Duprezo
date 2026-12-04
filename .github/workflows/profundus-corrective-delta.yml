@@ -61,5 +61,5 @@ jobs:
           grep -Fx 'DUPREZO_ENABLE_QUANTUMSHIELD:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
           grep -Fx 'DUPREZO_NATIVE_CPU_MINING:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
           grep -Fx 'BUILD_WALLET_TOOL:BOOL=ON' /tmp/profundus-delta/CMakeCache.txt
-          cmake --build /tmp/profundus-delta --parallel 2 --target bitcoin-wallet
+          cmake --build /tmp/profundus-delta --parallel 2 --target xnuva_wallet_tool
           echo 'Wallet link and corrective object evidence only; no runtime or release qualification claimed.'

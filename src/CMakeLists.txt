@@ -201,26 +201,26 @@ if(ENABLE_WALLET)
   add_subdirectory(wallet)
 
   if(BUILD_WALLET_TOOL)
-    add_executable(bitcoin-wallet
-      bitcoin-wallet.cpp
-      init/bitcoin-wallet.cpp
+    add_executable(xnuva_wallet_tool
+      wallet_tool_main.cpp
+      init/wallet_tool.cpp
       wallet/wallettool.cpp
     )
-    add_windows_resources(bitcoin-wallet bitcoin-wallet-res.rc)
-    add_windows_application_manifest(bitcoin-wallet)
-    target_link_libraries(bitcoin-wallet
+    add_windows_resources(xnuva_wallet_tool bitcoin-wallet-res.rc)
+    add_windows_application_manifest(xnuva_wallet_tool)
+    target_link_libraries(xnuva_wallet_tool
       core_interface
       xnuva_core_wallet
       xnuva_core_common
       xnuva_core_util
       Boost::headers
     )
-    install_binary_component(bitcoin-wallet HAS_MANPAGE)
+    install_binary_component(bitcoin-wallet TARGET xnuva_wallet_tool HAS_MANPAGE)
   endif()
 endif()
 
 
-# P2P and RPC server functionality used by `bitcoind` and `bitcoin-qt` executables.
+# P2P and RPC server functionality used by `xnuva_daemon` and `xnuva_wallet_gui` executables.
 add_library(xnuva_core_node STATIC EXCLUDE_FROM_ALL
   addrdb.cpp
   addrman.cpp
@@ -350,40 +350,40 @@ endif()
 
 # Bitcoin wrapper executable that can call other executables.
 if(BUILD_BITCOIN_BIN)
-  add_executable(bitcoin bitcoin.cpp)
-  add_windows_resources(bitcoin bitcoin-res.rc)
-  add_windows_application_manifest(bitcoin)
-  target_link_libraries(bitcoin core_interface xnuva_core_common xnuva_core_util)
-  install_binary_component(bitcoin HAS_MANPAGE)
+  add_executable(xnuva_command command_main.cpp)
+  add_windows_resources(xnuva_command bitcoin-res.rc)
+  add_windows_application_manifest(xnuva_command)
+  target_link_libraries(xnuva_command core_interface xnuva_core_common xnuva_core_util)
+  install_binary_component(bitcoin TARGET xnuva_command HAS_MANPAGE)
 endif()
 
 # Bitcoin Core bitcoind.
 if(BUILD_DAEMON)
-  add_executable(bitcoind
-    bitcoind.cpp
-    init/bitcoind.cpp
+  add_executable(xnuva_daemon
+    daemon_main.cpp
+    init/daemon.cpp
   )
-  add_windows_resources(bitcoind bitcoind-res.rc)
-  add_windows_application_manifest(bitcoind)
-  target_link_libraries(bitcoind
+  add_windows_resources(xnuva_daemon bitcoind-res.rc)
+  add_windows_application_manifest(xnuva_daemon)
+  target_link_libraries(xnuva_daemon
     core_interface
     xnuva_core_node
     $<TARGET_NAME_IF_EXISTS:xnuva_core_wallet>
   )
-  install_binary_component(bitcoind HAS_MANPAGE)
+  install_binary_component(bitcoind TARGET xnuva_daemon HAS_MANPAGE)
 endif()
 if(ENABLE_IPC AND BUILD_DAEMON)
-  add_executable(bitcoin-node
-    bitcoind.cpp
-    init/bitcoin-node.cpp
+  add_executable(xnuva_node_ipc
+    daemon_main.cpp
+    init/node_ipc.cpp
   )
-  target_link_libraries(bitcoin-node
+  target_link_libraries(xnuva_node_ipc
     core_interface
     xnuva_core_node
     bitcoin_ipc
     $<TARGET_NAME_IF_EXISTS:xnuva_core_wallet>
   )
-  install_binary_component(bitcoin-node INTERNAL)
+  install_binary_component(bitcoin-node TARGET xnuva_node_ipc INTERNAL)
 endif()
 
 
@@ -405,10 +405,10 @@ target_link_libraries(xnuva_core_cli
 
 # Bitcoin Core RPC client
 if(BUILD_CLI)
-  add_executable(bitcoin-cli bitcoin-cli.cpp)
-  add_windows_resources(bitcoin-cli bitcoin-cli-res.rc)
-  add_windows_application_manifest(bitcoin-cli)
-  target_link_libraries(bitcoin-cli
+  add_executable(xnuva_rpc_cli rpc_cli_main.cpp)
+  add_windows_resources(xnuva_rpc_cli bitcoin-cli-res.rc)
+  add_windows_application_manifest(xnuva_rpc_cli)
+  target_link_libraries(xnuva_rpc_cli
     core_interface
     xnuva_core_cli
     xnuva_core_common
@@ -416,34 +416,34 @@ if(BUILD_CLI)
     libevent::core
     libevent::extra
   )
-  install_binary_component(bitcoin-cli HAS_MANPAGE)
+  install_binary_component(bitcoin-cli TARGET xnuva_rpc_cli HAS_MANPAGE)
 endif()
 
 
 if(BUILD_TX)
-  add_executable(bitcoin-tx bitcoin-tx.cpp)
-  add_windows_resources(bitcoin-tx bitcoin-tx-res.rc)
-  add_windows_application_manifest(bitcoin-tx)
-  target_link_libraries(bitcoin-tx
+  add_executable(xnuva_transaction_tool transaction_tool_main.cpp)
+  add_windows_resources(xnuva_transaction_tool bitcoin-tx-res.rc)
+  add_windows_application_manifest(xnuva_transaction_tool)
+  target_link_libraries(xnuva_transaction_tool
     core_interface
     xnuva_core_common
     xnuva_core_util
     univalue
   )
-  install_binary_component(bitcoin-tx HAS_MANPAGE)
+  install_binary_component(bitcoin-tx TARGET xnuva_transaction_tool HAS_MANPAGE)
 endif()
 
 
 if(BUILD_UTIL)
-  add_executable(bitcoin-util bitcoin-util.cpp)
-  add_windows_resources(bitcoin-util bitcoin-util-res.rc)
-  add_windows_application_manifest(bitcoin-util)
-  target_link_libraries(bitcoin-util
+  add_executable(xnuva_utility utility_main.cpp)
+  add_windows_resources(xnuva_utility bitcoin-util-res.rc)
+  add_windows_application_manifest(xnuva_utility)
+  target_link_libraries(xnuva_utility
     core_interface
     xnuva_core_common
     xnuva_core_util
   )
-  install_binary_component(bitcoin-util HAS_MANPAGE)
+  install_binary_component(bitcoin-util TARGET xnuva_utility HAS_MANPAGE)
 endif()
 
 
@@ -458,34 +458,23 @@ if(BUILD_KERNEL_LIB)
     add_subdirectory(test/kernel)
   endif()
   if(BUILD_UTIL_CHAINSTATE)
-    add_executable(bitcoin-chainstate
-      bitcoin-chainstate.cpp
+    add_executable(xnuva_chainstate_tool
+      chainstate_tool_main.cpp
     )
-    add_windows_application_manifest(bitcoin-chainstate)
-    target_link_libraries(bitcoin-chainstate
+    add_windows_application_manifest(xnuva_chainstate_tool)
+    target_link_libraries(xnuva_chainstate_tool
       PRIVATE
         core_interface
         bitcoinkernel
     )
-    install_binary_component(bitcoin-chainstate INTERNAL)
+    install_binary_component(bitcoin-chainstate TARGET xnuva_chainstate_tool INTERNAL)
   endif()
 endif()
 
 
 
-# Keep legacy filenames by default until packaging and runtime migration qualify.
-foreach(target IN ITEMS bitcoin bitcoind bitcoin-cli bitcoin-wallet bitcoin-tx bitcoin-util bitcoin-node bitcoin-chainstate bitcoin-qt bitcoin-gui)
-  if(TARGET ${target})
-    if(DUPREZO_EXPERIMENTAL_BINARY_NAMES)
-      xnuva_binary_name("${target}" filename)
-    else()
-      string(REGEX REPLACE "^bitcoin" "xnuva" filename "${target}")
-    endif()
-    set_target_properties(${target} PROPERTIES OUTPUT_NAME "${filename}")
-  endif()
-endforeach()
-if(DUPREZO_EXPERIMENTAL_BINARY_NAMES AND TARGET bitcoin)
-  target_compile_definitions(bitcoin PRIVATE DUPREZO_EXPERIMENTAL_BINARY_NAMES)
+if(DUPREZO_EXPERIMENTAL_BINARY_NAMES AND TARGET xnuva_command)
+  target_compile_definitions(xnuva_command PRIVATE DUPREZO_EXPERIMENTAL_BINARY_NAMES)
 endif()
 
 add_subdirectory(test/util)

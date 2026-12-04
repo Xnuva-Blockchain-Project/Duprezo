@@ -61,11 +61,11 @@ if(ENABLE_WALLET)
   # Native custody uses node chainstate and mempool functions. Resolve both
   # static archives for the standalone wallet utility without disabling custody
   # or starting a node. Keep this linkage when targets are renamed for Profundus.
-  if(TARGET bitcoin-wallet)
+  if(TARGET xnuva_wallet_tool)
     if(CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED OR CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED)
-      target_link_libraries(bitcoin-wallet "$<LINK_GROUP:RESCAN,xnuva_core_wallet,xnuva_core_node>")
+      target_link_libraries(xnuva_wallet_tool "$<LINK_GROUP:RESCAN,xnuva_core_wallet,xnuva_core_node>")
     else()
-      target_link_libraries(bitcoin-wallet xnuva_core_node xnuva_core_wallet xnuva_core_node)
+      target_link_libraries(xnuva_wallet_tool xnuva_core_node xnuva_core_wallet xnuva_core_node)
     endif()
   endif()
   target_compile_definitions(xnuva_core_node PRIVATE DUPREZO_QUANTUMSHIELD_WALLET_CANDIDATE=1)
