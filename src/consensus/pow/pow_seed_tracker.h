@@ -1,8 +1,8 @@
-#ifndef BITCOIN_XNUVA_RANDOMX_SEED_TRACKER_H
-#define BITCOIN_XNUVA_RANDOMX_SEED_TRACKER_H
+#ifndef XNUVA_CONSENSUS_POW_SEED_TRACKER_H
+#define XNUVA_CONSENSUS_POW_SEED_TRACKER_H
 
 #include <uint256.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <cstdint>
 #include <optional>
@@ -10,7 +10,8 @@
 class CBlockHeader;
 class CBlockIndex;
 
-namespace xnuva {
+namespace xnuva::consensus_pow {
+using pow::RandomXSeed;
 
 /**
  * Bounded branch-context tracker for a strictly forward, unindexed sequence
@@ -66,6 +67,11 @@ private:
     std::optional<RandomXSeed> m_pending_unindexed_seed;
 };
 
+} // namespace xnuva::consensus_pow
+
+// Compatibility for legacy internal source consumers; no duplicate implementation.
+namespace xnuva {
+using consensus_pow::RandomXSequentialSeedTracker;
 } // namespace xnuva
 
-#endif // BITCOIN_XNUVA_RANDOMX_SEED_TRACKER_H
+#endif // XNUVA_CONSENSUS_POW_SEED_TRACKER_H

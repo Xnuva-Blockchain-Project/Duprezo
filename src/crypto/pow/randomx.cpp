@@ -1,4 +1,4 @@
-#include <xnuva/randomx.h>
+#include <crypto/pow/randomx.h>
 
 #include <streams.h>
 
@@ -31,7 +31,7 @@ using RandomXVMPtr =
 
 } // namespace
 
-namespace xnuva {
+namespace xnuva::pow {
 
 uint64_t RandomXSeedHeight(uint64_t height)
 {
@@ -112,4 +112,4 @@ uint256 RandomXHeaderHashV2(
         std::as_bytes(seed_bytes));
 }
 
-} // namespace xnuva
+} // namespace xnuva::pow

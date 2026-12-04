@@ -36,6 +36,20 @@ RELOCATED = {
 }
 # Newer adapter files retain the reviewed pre-rebrand blob.
 REBRANDING_BASE = "5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9"
+# R3B1: exact reviewed namespace/include/guard-only substitutions.
+# Retain historical checks against the pre-relocation source, then check the
+# canonical files against these exact reviewed blobs.
+REVIEWED_POW_IDENTITIES = {
+    "src/consensus/pow/pow_seed_tracker.cpp": "ab575f60b556a49bd8183d86f48917f67db4dba4",
+    "src/consensus/pow/pow_seed_tracker.h": "0bcc35d144bd74a9965d48017863b4c45bcd3cfa",
+    "src/consensus/pow/pow_validation.cpp": "66f151ad1042eb5a669af3367a58c44ed7b52414",
+    "src/consensus/pow/pow_validation.h": "02f05abc72270a5355ad61b3d002c791f26f1084",
+    "src/crypto/pow/randomx.cpp": "3d8d16e46ed24f5c78a31a56d27a37cbdb50d9e6",
+    "src/crypto/pow/randomx.h": "ec985e14e85cccdd4ef70d24a9a140634954ba91",
+    "src/crypto/pow/randomx_context.cpp": "8a679626ea4fb4b415d925aee31911015dcb0e30",
+    "src/crypto/pow/randomx_context.h": "3b4b104865e7573369740d15937326fcaf164dd3",
+    "src/crypto/pow/shared_randomx_adapter.h": "4d10abf296765c6ecdf3788e548390abc778316d",
+}
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
@@ -136,12 +150,13 @@ def main():
             if path in reviewed:
                 continue  # Exact content already checked above, not an unrestricted exception.
             old = git(coin, "rev-parse", BASE + ":" + path)
-            new = git(coin, "rev-parse", a.candidate + ":" + RELOCATED.get(path, path))
+            new = git(coin, "rev-parse", (REBRANDING_BASE if path in RELOCATED else a.candidate) + ":" + path)
             report["protected"][path] = {"baseline": old, "candidate": new, "match": old == new}
         for old_path, new_path in RELOCATED.items():
             old = git(coin, "rev-parse", REBRANDING_BASE + ":" + old_path)
             new = git(coin, "rev-parse", a.candidate + ":" + new_path)
-            report["protected"][new_path] = {"reviewed_rebranding": old, "candidate": new, "match": old == new}
+            expected = REVIEWED_POW_IDENTITIES[new_path]
+            report["protected"][new_path] = {"pre_rebranding": old, "reviewed_rebranding": expected, "candidate": new, "match": expected == new}
         if not all(x["match"] for x in report["protected"].values()):
             return 1
         if not step("evidence_tests", [sys.executable, "-B", "-m", "unittest", "discover",

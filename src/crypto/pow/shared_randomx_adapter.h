@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Xnuva Blockchain Project
 // Experimental compatibility adapter; not linked into production validation.
-#ifndef BITCOIN_XNUVA_SHARED_RANDOMX_ADAPTER_H
-#define BITCOIN_XNUVA_SHARED_RANDOMX_ADAPTER_H
+#ifndef XNUVA_CRYPTO_POW_SHARED_RANDOMX_ADAPTER_H
+#define XNUVA_CRYPTO_POW_SHARED_RANDOMX_ADAPTER_H
 
 #include <primitives/block.h>
 #include <streams.h>
 #include <uint256.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 #include <xnuva_randomx/engine.h>
 
 #include <algorithm>
@@ -15,7 +15,7 @@
 #include <span>
 #include <stdexcept>
 
-namespace xnuva::shared_adapter {
+namespace xnuva::pow::shared_adapter {
 
 class LightContext final
 {
@@ -66,5 +66,7 @@ public:
     }
 };
 
-} // namespace xnuva::shared_adapter
+} // namespace xnuva::pow::shared_adapter
+// Compatibility for existing native mining and comparison consumers.
+namespace xnuva { namespace shared_adapter = pow::shared_adapter; }
 #endif

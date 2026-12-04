@@ -35,17 +35,17 @@ jobs:
           base=10ec804f4be0c0925e1c6c36d33b463c1539c105
           git diff --exit-code "$base" HEAD -- src/consensus ':(exclude)src/consensus/tx_check.cpp' ':(exclude)src/consensus/merkle.cpp' ':(exclude)src/consensus/pow/pow_seed_tracker.h' ':(exclude)src/consensus/pow/pow_seed_tracker.cpp' ':(exclude)src/consensus/pow/pow_validation.h' ':(exclude)src/consensus/pow/pow_validation.cpp'
           git diff --exit-code "$base" HEAD -- src/kernel/chainparams.cpp src/chainparamsbase.cpp src/validation.cpp src/pow.cpp src/randomx
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx.h)" = "$(git rev-parse HEAD:src/crypto/pow/randomx.h)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx.cpp)" = "$(git rev-parse HEAD:src/crypto/pow/randomx.cpp)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_context.h)" = "$(git rev-parse HEAD:src/crypto/pow/randomx_context.h)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_context.cpp)" = "$(git rev-parse HEAD:src/crypto/pow/randomx_context.cpp)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_seed_tracker.h)" = "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.h)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_seed_tracker.cpp)" = "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.cpp)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/pow_validation.h)" = "$(git rev-parse HEAD:src/consensus/pow/pow_validation.h)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/pow_validation.cpp)" = "$(git rev-parse HEAD:src/consensus/pow/pow_validation.cpp)"
-          test "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/shared_randomx_adapter.h)" = "$(git rev-parse HEAD:src/crypto/pow/shared_randomx_adapter.h)"
-          test "$(git rev-parse "$base:src/xnuva/randomx.cpp")" = "$(git rev-parse HEAD:src/crypto/pow/randomx.cpp)"
-          test "$(git rev-parse "$base:src/xnuva/randomx_context.cpp")" = "$(git rev-parse HEAD:src/crypto/pow/randomx_context.cpp)"
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx.h)" = ec985e14e85cccdd4ef70d24a9a140634954ba91
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx.cpp)" = 3d8d16e46ed24f5c78a31a56d27a37cbdb50d9e6
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx_context.h)" = 3b4b104865e7573369740d15937326fcaf164dd3
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx_context.cpp)" = 8a679626ea4fb4b415d925aee31911015dcb0e30
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.h)" = 0bcc35d144bd74a9965d48017863b4c45bcd3cfa
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.cpp)" = ab575f60b556a49bd8183d86f48917f67db4dba4
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_validation.h)" = 02f05abc72270a5355ad61b3d002c791f26f1084
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_validation.cpp)" = 66f151ad1042eb5a669af3367a58c44ed7b52414
+          test "$(git rev-parse HEAD:src/crypto/pow/shared_randomx_adapter.h)" = 4d10abf296765c6ecdf3788e548390abc778316d
+          test "$(git rev-parse "$base:src/xnuva/randomx.cpp")" = "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx.cpp)"
+          test "$(git rev-parse "$base:src/xnuva/randomx_context.cpp")" = "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_context.cpp)"
           test "$(git hash-object src/consensus/tx_check.cpp)" = 5cacc81e9f52dbef8eac2e27b0eb481ae6617a73
           test "$(git hash-object src/consensus/merkle.cpp)" = 4b65b6c1ebcc80081563e3db4f663a36e1e972c2
           test "$(git hash-object src/util/feefrac.h)" = 28973dcc1a9b35e99927cc4f24f66912a4f4d386

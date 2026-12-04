@@ -1,5 +1,5 @@
-#ifndef BITCOIN_XNUVA_POW_VALIDATION_H
-#define BITCOIN_XNUVA_POW_VALIDATION_H
+#ifndef XNUVA_CONSENSUS_POW_VALIDATION_H
+#define XNUVA_CONSENSUS_POW_VALIDATION_H
 
 class CBlockHeader;
 class CBlockIndex;
@@ -8,10 +8,14 @@ namespace Consensus {
 struct Params;
 }
 
-namespace xnuva {
-
+namespace xnuva::pow {
 class RandomXLightContextCache;
 struct RandomXSeed;
+} // namespace xnuva::pow
+
+namespace xnuva::consensus_pow {
+using pow::RandomXLightContextCache;
+using pow::RandomXSeed;
 
 /**
  * Result of validating one Xnuva block header's proof of work.
@@ -73,6 +77,15 @@ PoWValidationResult ValidateRandomXProofOfWork(
     const Consensus::Params& params,
     RandomXLightContextCache& randomx_contexts);
 
+} // namespace xnuva::consensus_pow
+
+// Compatibility for legacy internal source consumers; no duplicate implementation.
+namespace xnuva {
+using consensus_pow::PoWValidationResult;
+using consensus_pow::ValidateProofOfWork;
+using consensus_pow::ValidateRandomXProofOfWork;
+using pow::RandomXLightContextCache;
+using pow::RandomXSeed;
 } // namespace xnuva
 
-#endif // BITCOIN_XNUVA_POW_VALIDATION_H
+#endif // XNUVA_CONSENSUS_POW_VALIDATION_H

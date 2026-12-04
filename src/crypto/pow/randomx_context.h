@@ -1,5 +1,5 @@
-#ifndef BITCOIN_XNUVA_RANDOMX_CONTEXT_H
-#define BITCOIN_XNUVA_RANDOMX_CONTEXT_H
+#ifndef XNUVA_CRYPTO_POW_RANDOMX_CONTEXT_H
+#define XNUVA_CRYPTO_POW_RANDOMX_CONTEXT_H
 
 #include <uint256.h>
 
@@ -15,7 +15,7 @@
 class CBlockHeader;
 class CBlockIndex;
 
-namespace xnuva {
+namespace xnuva::pow {
 
 struct RandomXSeed {
     int height;
@@ -142,6 +142,16 @@ private:
     std::map<RandomXSeed, Entry> m_entries;
 };
 
+} // namespace xnuva::pow
+
+// Compatibility for legacy internal source consumers; no duplicate implementation.
+namespace xnuva {
+using pow::RandomXSeed;
+using pow::ResolveRandomXSeed;
+using pow::RandomXResourceError;
+using pow::RandomXMiningHasher;
+using pow::RandomXLightCache;
+using pow::RandomXLightContextCache;
 } // namespace xnuva
 
-#endif // BITCOIN_XNUVA_RANDOMX_CONTEXT_H
+#endif // XNUVA_CRYPTO_POW_RANDOMX_CONTEXT_H

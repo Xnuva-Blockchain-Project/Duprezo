@@ -1,5 +1,5 @@
-#ifndef BITCOIN_XNUVA_RANDOMX_H
-#define BITCOIN_XNUVA_RANDOMX_H
+#ifndef XNUVA_CRYPTO_POW_RANDOMX_H
+#define XNUVA_CRYPTO_POW_RANDOMX_H
 
 #include <primitives/block.h>
 #include <uint256.h>
@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <span>
 
-namespace xnuva {
+namespace xnuva::pow {
 
 static constexpr uint64_t RANDOMX_SEED_EPOCH_BLOCKS{2048};
 static constexpr uint64_t RANDOMX_SEED_EPOCH_LAG{64};
@@ -41,6 +41,15 @@ uint256 RandomXHeaderHashV2(
     const CBlockHeader& header,
     const uint256& seed_block_id);
 
+} // namespace xnuva::pow
+
+// Compatibility for legacy internal source consumers; no duplicate implementation.
+namespace xnuva {
+using pow::RANDOMX_SEED_EPOCH_BLOCKS;
+using pow::RANDOMX_SEED_EPOCH_LAG;
+using pow::RandomXSeedHeight;
+using pow::RandomXHashV2;
+using pow::RandomXHeaderHashV2;
 } // namespace xnuva
 
-#endif // BITCOIN_XNUVA_RANDOMX_H
+#endif // XNUVA_CRYPTO_POW_RANDOMX_H

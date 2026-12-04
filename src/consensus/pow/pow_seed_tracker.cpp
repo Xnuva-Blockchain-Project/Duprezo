@@ -1,12 +1,14 @@
-#include <xnuva/randomx_seed_tracker.h>
+#include <consensus/pow/pow_seed_tracker.h>
 
 #include <chain.h>
 #include <primitives/block.h>
-#include <xnuva/randomx.h>
+#include <crypto/pow/randomx.h>
 
 #include <limits>
 
-namespace xnuva {
+namespace xnuva::consensus_pow {
+using pow::RandomXSeedHeight;
+using pow::RANDOMX_SEED_EPOCH_BLOCKS;
 
 RandomXSequentialSeedTracker::RandomXSequentialSeedTracker(
     const CBlockIndex& chain_start)
@@ -145,4 +147,4 @@ bool RandomXSequentialSeedTracker::Advance(
     return true;
 }
 
-} // namespace xnuva
+} // namespace xnuva::consensus_pow

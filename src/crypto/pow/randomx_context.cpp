@@ -1,9 +1,9 @@
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <chain.h>
 #include <primitives/block.h>
 #include <streams.h>
-#include <xnuva/randomx.h>
+#include <crypto/pow/randomx.h>
 
 #include <randomx.h>
 
@@ -11,7 +11,7 @@
 #include <memory>
 #include <utility>
 
-namespace xnuva {
+namespace xnuva::pow {
 
 std::optional<RandomXSeed> ResolveRandomXSeed(
     const CBlockIndex* pindex_prev)
@@ -367,4 +367,4 @@ RandomXLightContextCache::Size() const
     return m_entries.size();
 }
 
-} // namespace xnuva
+} // namespace xnuva::pow

@@ -33,3 +33,15 @@ No algorithm, namespace or public symbol changes in this batch. Duprezo's
 post-genesis RandomX, 2048-block epoch and 64-block lag remain unchanged.
 Qualification compares both historical protected paths and exact pre-rebranding
 blobs at the new locations. Full namespace consumer audit remains pending.
+
+## R3B1 — canonical namespaces
+
+The native RandomX hashing/context implementation now uses `xnuva::pow`;
+contextual validation and sequential seed tracking use `xnuva::consensus_pow`.
+Canonical headers and implementation includes follow Aurzola's directory
+conventions. Existing public internal source names are explicit compatibility
+using declarations (the shared adapter uses a namespace alias). No algorithm,
+seed arithmetic, target comparison, cache logic or production call site is
+changed. Historical equivalence guards now check the pre-relocation historical
+blobs and exact reviewed canonical namespace substitutions. Compatibility
+headers remain until the checkout-wide consumer audit and compilation pass.

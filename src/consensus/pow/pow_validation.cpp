@@ -1,12 +1,13 @@
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 
 #include <arith_uint256.h>
 #include <consensus/params.h>
 #include <pow.h>
 #include <primitives/block.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 
-namespace xnuva {
+namespace xnuva::consensus_pow {
+using pow::ResolveRandomXSeed;
 
 PoWValidationResult ValidateProofOfWork(
     const CBlockHeader& header,
@@ -87,4 +88,4 @@ PoWValidationResult ValidateRandomXProofOfWork(
         : PoWValidationResult::INVALID;
 }
 
-} // namespace xnuva
+} // namespace xnuva::consensus_pow
