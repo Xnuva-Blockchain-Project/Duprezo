@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <node/cpu_mining.h>
 #include <chain.h>
+#include <xnuva/chain_identity_guard.h>
 #include <chainparams.h>
 #include <consensus/merkle.h>
 #include <node/miner.h>
@@ -33,12 +34,45 @@ using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 constexpr uint256 REGTEST_GENESIS{"2d95b3b13732ae491122eaacd12098b297ddbb0180f0f6bdfaeee555be491aae"};
 
-// Isolated local regtest only. Never infer recovery permission or bypass
-// the existing Duprezo mainnet block assembly interlock.
+// Mainnet requires explicit opt-in and independently qualified chain identity.
+// Retain isolated regtest exemptions; never inherit another chain's recovery policy.
 bool MiningReady(NodeContext& node, const uint256* expected_parent = nullptr)
 {
     if (!node.chainman || !node.args || node.chainman->m_interrupt) return false;
     auto& chain = *node.chainman;
+    if (chain.GetParams().GetChainType() == ChainType::MAIN) {
+        if (!node.args->GetBoolArg("-enablemainnetmining", false)) return false;
+        const uint256 genesis_hash{xnuva::security::MAINNET_GENESIS};
+        if (chain.GetConsensus().hashGenesisBlock != genesis_hash) return false;
+        // Check the connection manager before acquiring cs_main.
+        if (!node.connman || !node.connman->GetNetworkActive() ||
+            node.connman->GetNodeCount(ConnectionDirection::Both) == 0) return false;
+        LOCK(cs_main);
+        const auto* tip = chain.ActiveChain().Tip();
+        namespace resilience = xnuva::resilience;
+        resilience::Snapshot live;
+        live.connected = true;
+        live.loading = chain.m_blockman.LoadingBlocks();
+        live.scripts_valid = tip && tip->phashBlock && tip->IsValid(BLOCK_VALID_SCRIPTS);
+        live.active_tip_is_best_header = tip && tip == chain.m_best_header;
+        live.fresh_tip = tip && tip->GetBlockTime() >= GetTime() - 2 * 60 * 60;
+        live.template_matches_current_parent = tip && tip->phashBlock &&
+            (!expected_parent || tip->GetBlockHash() == *expected_parent);
+        if (live.loading || !live.scripts_valid || !live.active_tip_is_best_header ||
+            !live.fresh_tip || !live.template_matches_current_parent) return false;
+        live.initial_download = chain.IsInitialBlockDownload();
+        if (live.initial_download) return false;
+        const auto* genesis = tip->GetAncestor(0);
+        if (!genesis || !genesis->phashBlock || genesis->GetBlockHash() != genesis_hash) return false;
+        try {
+            xnuva::security::EnforceMainnetChainIdentityLocked(chain);
+            live.chain_identity_valid = true;
+        } catch (const std::runtime_error&) {
+            return false;
+        }
+        return resilience::decide(resilience::Intent::mine, live) ==
+            resilience::Decision::mine_normal;
+    }
     if (chain.GetParams().GetChainType() != ChainType::REGTEST ||
         chain.GetConsensus().hashGenesisBlock != REGTEST_GENESIS) return false;
     LOCK(cs_main);
@@ -229,7 +263,7 @@ CpuMiningSession::CpuMiningSession(NodeContext& node,const CScript& reward,unsig
     : m_impl(std::make_unique<Impl>())
 {
     if (!MiningReady(node) || reward.empty() || threads<1 || threads>16)
-        throw std::runtime_error("CPU mining candidate requires exact Duprezo regtest, ready node and reward destination");
+        throw std::runtime_error("CPU mining requires a qualified network, ready node and reward destination");
     m_impl->adapter=std::make_shared<NativeAdapter>(node,reward,threads);
     m_impl->engine.start(m_impl->adapter,{threads,32,250ms});
 }
