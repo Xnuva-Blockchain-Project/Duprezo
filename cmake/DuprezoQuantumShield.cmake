@@ -48,3 +48,14 @@ duprezo_qs_library(profundus_validation profundus-validation validation.cpp)
 target_link_libraries(profundus_validation PUBLIC profundus_pq_provider profundus_protected_tx secp256k1)
 duprezo_qs_library(profundus_wallet_keys profundus-wallet-keys wallet_keys.cpp)
 target_link_libraries(profundus_wallet_keys PUBLIC profundus_validation)
+
+# Reuse the already staged candidate adapter in native targets.
+# No connected-block enforcement or protected mainnet outputs are enabled.
+target_sources(bitcoin_node PRIVATE node/profundus_adapter.cpp)
+target_link_libraries(bitcoin_node PRIVATE profundus_validation)
+target_compile_definitions(bitcoin_node PRIVATE DUPREZO_ENABLE_QUANTUMSHIELD=1)
+if(ENABLE_WALLET)
+  target_sources(bitcoin_wallet PRIVATE wallet/profundus_records.cpp)
+  target_link_libraries(bitcoin_wallet PRIVATE profundus_wallet_keys)
+  target_compile_definitions(bitcoin_node PRIVATE DUPREZO_QUANTUMSHIELD_WALLET_CANDIDATE=1)
+endif()
