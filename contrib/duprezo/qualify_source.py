@@ -105,6 +105,7 @@ def main():
         reviewed = {
             # Exact reviewed corrective validation blob (genesis + fixture integration).
             "src/validation.cpp": "ff5b14a3f37b600965f897d3e38e6f1537672db2",
+            "src/kernel/chainparams.cpp": "0aa76bffac1936ac8f80006bbafe4b63e9ee9449",
             "src/consensus/params.h": "f3cd9bc97e0f7e1e7c16ff4c5720ec8af3a5d4f8",
             "src/consensus/tx_check.cpp": "5cacc81e9f52dbef8eac2e27b0eb481ae6617a73",
             "src/consensus/merkle.cpp": "4b65b6c1ebcc80081563e3db4f663a36e1e972c2",
