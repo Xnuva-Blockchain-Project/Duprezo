@@ -1,0 +1,24 @@
+name: Duprezo R3C2 source audit
+on:
+  push:
+    branches: [qualification/duprezo-r3c2-source-audit-20261204]
+    paths:
+      - .github/workflows/duprezo-r3c2-source-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 66be45dee98a0452c24077c02b2c3c1565bfbae4
+          persist-credentials: false
+      - name: Audit pinned R3C1 source without compiling
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 66be45dee98a0452c24077c02b2c3c1565bfbae4
+          python3 -B contrib/duprezo/audit_pow_consumers.py
+          test -z "$(git status --porcelain --untracked-files=all)"
