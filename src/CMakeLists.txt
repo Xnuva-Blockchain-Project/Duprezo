@@ -4,7 +4,11 @@
 
 include(AddWindowsResources)
 
-configure_file(${PROJECT_SOURCE_DIR}/cmake/bitcoin-build-config.h.in bitcoin-build-config.h USE_SOURCE_PERMISSIONS @ONLY)
+configure_file(${PROJECT_SOURCE_DIR}/cmake/xnuva-build-config.h.in xnuva-build-config.h USE_SOURCE_PERMISSIONS @ONLY)
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/bitcoin-build-config.h"
+  CONTENT "#pragma once\n#include <xnuva-build-config.h>\n" @ONLY)
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/bitcoin-build-info.h"
+  CONTENT "#pragma once\n#include <xnuva-build-info.h>\n" @ONLY)
 include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
 #=============================
@@ -52,9 +56,9 @@ if(NOT CMAKE_ARCHIVE_OUTPUT_DIRECTORY)
 endif()
 
 add_custom_target(generate_build_info
-  BYPRODUCTS ${PROJECT_BINARY_DIR}/src/bitcoin-build-info.h
-  COMMAND ${CMAKE_COMMAND} -DBUILD_INFO_HEADER_PATH=${PROJECT_BINARY_DIR}/src/bitcoin-build-info.h -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -P ${PROJECT_SOURCE_DIR}/cmake/script/GenerateBuildInfo.cmake
-  COMMENT "Generating bitcoin-build-info.h"
+  BYPRODUCTS ${PROJECT_BINARY_DIR}/src/xnuva-build-info.h
+  COMMAND ${CMAKE_COMMAND} -DBUILD_INFO_HEADER_PATH=${PROJECT_BINARY_DIR}/src/xnuva-build-info.h -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -P ${PROJECT_SOURCE_DIR}/cmake/script/GenerateBuildInfo.cmake
+  COMMENT "Generating xnuva-build-info.h"
   VERBATIM
 )
 add_library(xnuva_core_clientversion STATIC
@@ -76,17 +80,22 @@ add_subdirectory(util)
 
 # Portable RandomX v2 correctness/reference layer.
 # Consensus validation does not use this target yet.
-add_library(xnuva_randomx STATIC EXCLUDE_FROM_ALL
+add_library(xnuva_randomx_adapter STATIC EXCLUDE_FROM_ALL
   xnuva/randomx.cpp
   xnuva/randomx_context.cpp
   xnuva/randomx_seed_tracker.cpp
   xnuva/pow_validation.cpp
 )
-target_include_directories(xnuva_randomx
+add_library(xnuva::randomx_adapter ALIAS xnuva_randomx_adapter)
+add_library(xnuva_randomx ALIAS xnuva_randomx_adapter)
+if(XNUVA_LEGACY_ARCHIVE_NAMES)
+  set_target_properties(xnuva_randomx_adapter PROPERTIES OUTPUT_NAME xnuva_randomx)
+endif()
+target_include_directories(xnuva_randomx_adapter
   PRIVATE
     ${RANDOMX_INCLUDE}
 )
-target_link_libraries(xnuva_randomx
+target_link_libraries(xnuva_randomx_adapter
   PRIVATE
     core_interface
     randomx
@@ -326,7 +335,7 @@ if(XNUVA_LEGACY_ARCHIVE_NAMES)
 endif()
 target_link_libraries(xnuva_core_node
   PRIVATE
-    xnuva_randomx
+    xnuva_randomx_adapter
     core_interface
     xnuva_core_common
     xnuva_core_util
