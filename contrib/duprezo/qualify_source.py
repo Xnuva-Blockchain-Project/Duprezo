@@ -103,6 +103,8 @@ def main():
     try:
         # Allow only the explicitly reviewed P08 implementation substitutions.
         reviewed = {
+            # Exact reviewed corrective validation blob (genesis + fixture integration).
+            "src/validation.cpp": "2aaf20111b42d617a22ed4eae8e3e1ca46165ed2",
             "src/consensus/tx_check.cpp": "5cacc81e9f52dbef8eac2e27b0eb481ae6617a73",
             "src/consensus/merkle.cpp": "4b65b6c1ebcc80081563e3db4f663a36e1e972c2",
             "src/util/feefrac.h": "28973dcc1a9b35e99927cc4f66912a4f4d386",
@@ -114,6 +116,8 @@ def main():
                      ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp")
         report["protected"]["remaining_consensus"] = {"match": not bool(others), "changed": others.splitlines()}
         for path in PROTECTED:
+            if path in reviewed:
+                continue  # Exact content already checked above, not an unrestricted exception.
             old = git(coin, "rev-parse", BASE + ":" + path)
             new = git(coin, "rev-parse", a.candidate + ":" + path)
             report["protected"][path] = {"baseline": old, "candidate": new, "match": old == new}
@@ -141,6 +145,24 @@ def main():
                       for key, repo in native_modules.items()],
                     "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]):
             return 1
+        cache = {}
+        for line in (build / "CMakeCache.txt").read_text().splitlines():
+            if line.startswith(("//", "#")) or "=" not in line:
+                continue
+            key_type, value = line.split("=", 1)
+            cache[key_type.split(":", 1)[0]] = value
+        required_on = ["DUPREZO_TEST_SHARED_RANDOMX","DUPREZO_NATIVE_CPU_MINING","DUPREZO_ENABLE_QUANTUMSHIELD","BUILD_GUI","BUILD_GUI_TESTS","BUILD_TESTS","ENABLE_WALLET","XNUVA_SHARED_LOCALISATION","DUPREZO_EXPERIMENTAL_BINARY_NAMES"]
+        bad = {key: cache.get(key) for key in required_on if cache.get(key) != "ON"}
+        for key in ("ENABLE_IPC", "PROFUNDUS_TEST_QUEUED_IMPORT_FAULT"):
+            if key in cache and cache[key] not in ("OFF", "FALSE", "0"):
+                bad[key] = cache[key]
+        report["configured_feature_preflight"] = {
+            "required": {key: cache.get(key) for key in required_on},
+            "unexpected": bad,
+            "pass": not bool(bad),
+        }
+        if bad:
+            raise RuntimeError("Production feature configuration mismatch: " + str(bad))
         if not step("compile", ["cmake", "--build", build, "--parallel", a.jobs]):
             return 1
         if not step("test_inventory", ["ctest", "--test-dir", build, "--show-only=json-v1"]):
@@ -150,7 +172,7 @@ def main():
         report["registered_tests"] = sorted(names)
         required = {"xnuva_shared_randomx_tests", "native_cpu_mining_tests",
                     "native_mainnet_mining_gate_tests", "profundus_adapter_tests",
-                    "profundus_wallet_recovery_tests", "test_bitcoin-qt",
+                    "profundus_wallet_recovery_tests", "profundus_native_wallet_tests", "test_bitcoin-qt",
                     "transaction_tests", "merkle_tests", "amount_tests", "feefrac_tests",
                     "shared_consensus_equivalence_tests"}
         if not required <= names:
