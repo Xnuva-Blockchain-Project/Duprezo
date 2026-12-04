@@ -6,6 +6,8 @@ on:
       - doc/engineering-standards/DPZE-PROFUNDUS-006.md
       - doc/engineering-standards/DPZE-PROFUNDUS-007.md
       - src/xnuva/shared_randomx_adapter.h
+      - src/crypto/pow/**
+      - src/consensus/pow/**
       - .github/workflows/duprezo-profundus-localisation.yml
       - src/test/xnuva_*tests.cpp
       - CMakeLists.txt

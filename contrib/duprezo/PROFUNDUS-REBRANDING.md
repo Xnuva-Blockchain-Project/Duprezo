@@ -23,3 +23,13 @@ Remaining: reconcile source-root layout, native PoW path/namespace differences,
 desktop assets, generated manuals and packaging, documentation and the full
 configured preflight; verify all changed build consumers once. Do not replace
 Duprezo's production proof verification with another coin's implementation.
+
+## R3A — PoW paths
+
+Nine native PoW source/header blobs relocated without edits: hashing and cache
+ownership under `src/crypto/pow/`, contextual validation and sequential seed
+tracking under `src/consensus/pow/`. Existing headers forward to canonical paths.
+No algorithm, namespace or public symbol changes in this batch. Duprezo's
+post-genesis RandomX, 2048-block epoch and 64-block lag remain unchanged.
+Qualification compares both historical protected paths and exact pre-rebranding
+blobs at the new locations. Full namespace consumer audit remains pending.

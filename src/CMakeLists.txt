@@ -81,10 +81,10 @@ add_subdirectory(util)
 # Portable RandomX v2 correctness/reference layer.
 # Consensus validation does not use this target yet.
 add_library(xnuva_randomx_adapter STATIC EXCLUDE_FROM_ALL
-  xnuva/randomx.cpp
-  xnuva/randomx_context.cpp
-  xnuva/randomx_seed_tracker.cpp
-  xnuva/pow_validation.cpp
+  crypto/pow/randomx.cpp
+  crypto/pow/randomx_context.cpp
+  consensus/pow/pow_seed_tracker.cpp
+  consensus/pow/pow_validation.cpp
 )
 add_library(xnuva::randomx_adapter ALIAS xnuva_randomx_adapter)
 add_library(xnuva_randomx ALIAS xnuva_randomx_adapter)

@@ -22,6 +22,20 @@ PROTECTED = [
     "src/qt/guiconstants.h"
 ]
 
+# Compare relocated code with its exact historical blob, never a blanket exclusion.
+RELOCATED = {
+    "src/xnuva/randomx.h": "src/crypto/pow/randomx.h",
+    "src/xnuva/randomx.cpp": "src/crypto/pow/randomx.cpp",
+    "src/xnuva/randomx_context.h": "src/crypto/pow/randomx_context.h",
+    "src/xnuva/randomx_context.cpp": "src/crypto/pow/randomx_context.cpp",
+    "src/xnuva/randomx_seed_tracker.h": "src/consensus/pow/pow_seed_tracker.h",
+    "src/xnuva/randomx_seed_tracker.cpp": "src/consensus/pow/pow_seed_tracker.cpp",
+    "src/xnuva/pow_validation.h": "src/consensus/pow/pow_validation.h",
+    "src/xnuva/pow_validation.cpp": "src/consensus/pow/pow_validation.cpp",
+    "src/xnuva/shared_randomx_adapter.h": "src/crypto/pow/shared_randomx_adapter.h",
+}
+# Newer adapter files retain the reviewed pre-rebrand blob.
+REBRANDING_BASE = "5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9"
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
@@ -115,14 +129,19 @@ def main():
             actual = git(coin, "rev-parse", a.candidate + ":" + path)
             report["protected"][path] = {"reviewed": expected, "candidate": actual, "match": actual == expected}
         others = git(coin, "diff", "--name-only", BASE, a.candidate, "--", "src/consensus",
-                     ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp", ":(exclude)src/consensus/params.h")
+                     ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp", ":(exclude)src/consensus/params.h",
+                     *[":(exclude)"+path for path in RELOCATED.values() if path.startswith("src/consensus/")])
         report["protected"]["remaining_consensus"] = {"match": not bool(others), "changed": others.splitlines()}
         for path in PROTECTED:
             if path in reviewed:
                 continue  # Exact content already checked above, not an unrestricted exception.
             old = git(coin, "rev-parse", BASE + ":" + path)
-            new = git(coin, "rev-parse", a.candidate + ":" + path)
+            new = git(coin, "rev-parse", a.candidate + ":" + RELOCATED.get(path, path))
             report["protected"][path] = {"baseline": old, "candidate": new, "match": old == new}
+        for old_path, new_path in RELOCATED.items():
+            old = git(coin, "rev-parse", REBRANDING_BASE + ":" + old_path)
+            new = git(coin, "rev-parse", a.candidate + ":" + new_path)
+            report["protected"][new_path] = {"reviewed_rebranding": old, "candidate": new, "match": old == new}
         if not all(x["match"] for x in report["protected"].values()):
             return 1
         if not step("evidence_tests", [sys.executable, "-B", "-m", "unittest", "discover",
