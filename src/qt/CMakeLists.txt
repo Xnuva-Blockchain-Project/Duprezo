@@ -230,6 +230,11 @@ if(ENABLE_WALLET)
   )
 endif()
 
+if(DUPREZO_NATIVE_CPU_MINING AND ENABLE_WALLET)
+  target_sources(bitcoinqt PRIVATE cpuminingdialog.cpp cpuminingdialog.h mininghashrateformat.h)
+  target_compile_definitions(bitcoinqt PUBLIC DUPREZO_NATIVE_CPU_MINING=1)
+endif()
+
 if(WITH_DBUS)
   target_link_libraries(bitcoinqt PRIVATE Qt6::DBus)
 endif()
