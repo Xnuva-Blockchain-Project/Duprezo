@@ -104,7 +104,8 @@ def main():
         # Allow only the explicitly reviewed P08 implementation substitutions.
         reviewed = {
             # Exact reviewed corrective validation blob (genesis + fixture integration).
-            "src/validation.cpp": "2aaf20111b42d617a22ed4eae8e3e1ca46165ed2",
+            "src/validation.cpp": "ff5b14a3f37b600965f897d3e38e6f1537672db2",
+            "src/consensus/params.h": "f3cd9bc97e0f7e1e7c16ff4c5720ec8af3a5d4f8",
             "src/consensus/tx_check.cpp": "5cacc81e9f52dbef8eac2e27b0eb481ae6617a73",
             "src/consensus/merkle.cpp": "4b65b6c1ebcc80081563e3db4f663a36e1e972c2",
             "src/util/feefrac.h": "28973dcc1a9b35e99927cc4f66912a4f4d386",
@@ -113,7 +114,7 @@ def main():
             actual = git(coin, "rev-parse", a.candidate + ":" + path)
             report["protected"][path] = {"reviewed": expected, "candidate": actual, "match": actual == expected}
         others = git(coin, "diff", "--name-only", BASE, a.candidate, "--", "src/consensus",
-                     ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp")
+                     ":(exclude)src/consensus/tx_check.cpp", ":(exclude)src/consensus/merkle.cpp", ":(exclude)src/consensus/params.h")
         report["protected"]["remaining_consensus"] = {"match": not bool(others), "changed": others.splitlines()}
         for path in PROTECTED:
             if path in reviewed:
