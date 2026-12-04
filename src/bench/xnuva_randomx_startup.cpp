@@ -6,7 +6,7 @@
 #include <primitives/block.h>
 #include <streams.h>
 #include <uint256.h>
-#include <xnuva/randomx_context.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <cstddef>
 #include <span>
@@ -50,8 +50,8 @@ static void XnuvaRandomXFreshVM(benchmark::Bench& bench)
         stream.data(), stream.size()
     };
 
-    const xnuva::RandomXSeed seed{0, genesis_id};
-    const xnuva::RandomXLightCache cache{seed};
+    const xnuva::pow::RandomXSeed seed{0, genesis_id};
+    const xnuva::pow::RandomXLightCache cache{seed};
 
     // Correctness must be established before timing.
     if (cache.Hash(input) != expected) {

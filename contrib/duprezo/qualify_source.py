@@ -132,13 +132,27 @@ def main():
         # Allow only the explicitly reviewed P08 implementation substitutions.
         reviewed = {
             # Exact reviewed corrective validation blob (genesis + fixture integration).
-            "src/validation.cpp": "ff5b14a3f37b600965f897d3e38e6f1537672db2",
+            "src/validation.cpp": "486ce6ccac1b04c43a78382d943828f8dac6afd2",
+            "src/rpc/mining.cpp": "b57944b7f7714a140cc021297c2212f78200366f",
+            "src/bench/xnuva_randomx_startup.cpp": "aa4fd9e7b03f269e95cc8fe27141ac78a8872eef",
             "src/kernel/chainparams.cpp": "0aa76bffac1936ac8f80006bbafe4b63e9ee9449",
             "src/consensus/params.h": "f3cd9bc97e0f7e1e7c16ff4c5720ec8af3a5d4f8",
             "src/consensus/tx_check.cpp": "5cacc81e9f52dbef8eac2e27b0eb481ae6617a73",
             "src/consensus/merkle.cpp": "4b65b6c1ebcc80081563e3db4f663a36e1e972c2",
             "src/util/feefrac.h": "28973dcc1a9b35e99927cc4f66912a4f4d386",
         }
+        # R3B2B: retain exact pre-cleanup identities as well as canonical replacements.
+        for path, expected in {
+            "src/validation.cpp": "ff5b14a3f37b600965f897d3e38e6f1537672db2",
+            "src/rpc/mining.cpp": "3b6ddfaca2f6dd73f877711b53273e387e324ec7",
+            "src/bench/xnuva_randomx_startup.cpp": "28c9897188de548250392fae1e612b045c7367a5"
+        }.items():
+            actual = git(coin, "rev-parse", "607c844bf8f611c28497349959b97472e8f2f0a7:" + path)
+            report["protected"]["pre_r3b2b:" + path] = {"reviewed": expected, "candidate": actual, "match": actual == expected}
+        for path in ("src/rpc/mining.cpp", "src/bench/xnuva_randomx_startup.cpp"):
+            historical = git(coin, "rev-parse", BASE + ":" + path)
+            prior = git(coin, "rev-parse", "607c844bf8f611c28497349959b97472e8f2f0a7:" + path)
+            report["protected"]["historical:" + path] = {"baseline": historical, "candidate": prior, "match": historical == prior}
         for path, expected in reviewed.items():
             actual = git(coin, "rev-parse", a.candidate + ":" + path)
             report["protected"][path] = {"reviewed": expected, "candidate": actual, "match": actual == expected}

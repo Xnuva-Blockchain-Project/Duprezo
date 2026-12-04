@@ -6,8 +6,8 @@
 #include <bitcoin-build-config.h> // IWYU pragma: keep
 
 #include <validation.h>
-#include <xnuva/pow_validation.h>
-#include <xnuva/randomx_context.h>
+#include <consensus/pow/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
 
 #include <arith_uint256.h>
 #include <chain.h>
@@ -4183,14 +4183,14 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, BlockValidatio
     if (check_pow) {
         try {
             const auto pow_result{
-                xnuva::ValidateProofOfWork(
+                xnuva::consensus_pow::ValidateProofOfWork(
                     block,
                     pindexPrev,
                     consensusParams,
                     blockman.RandomXContexts())
             };
 
-            if (pow_result == xnuva::PoWValidationResult::INVALID) {
+            if (pow_result == xnuva::consensus_pow::PoWValidationResult::INVALID) {
                 return state.Invalid(
                     BlockValidationResult::BLOCK_INVALID_HEADER,
                     "high-hash",
@@ -4198,12 +4198,12 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, BlockValidatio
             }
 
             if (pow_result ==
-                xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE) {
+                xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE) {
                 state.Error(
                     "RandomX branch seed context unavailable");
                 return false;
             }
-        } catch (const xnuva::RandomXResourceError& e) {
+        } catch (const xnuva::pow::RandomXResourceError& e) {
             state.Error(
                 strprintf(
                     "local RandomX resource failure: %s",

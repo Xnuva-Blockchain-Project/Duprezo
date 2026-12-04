@@ -55,3 +55,14 @@ consensus parameters and module pins are unchanged. Protected validation,
 RPC mining and benchmark consumers remain for exact-identity guard review.
 Compatibility aliases and forwarding headers remain pending a checkout-wide
 consumer audit and compilation. This is not a T620 qualification pass.
+
+## R3B2B — protected consumers
+
+Validation, RPC mining and the native RandomX startup benchmark use canonical
+PoW paths and namespaces. The substitutions are reversible to the exact
+pre-cleanup blobs, with no algorithm or test-vector changes. The source
+qualification gate and consensus-equivalence workflow retain exact old and
+new identities; RPC mining and benchmark also retain the historical baseline
+comparison. Older foundation/localisation workflows retain their original
+historical gates and are not current release qualification evidence. Full
+consumer audit, alias removal and production compilation remain outstanding.

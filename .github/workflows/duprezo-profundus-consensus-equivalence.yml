@@ -34,7 +34,15 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           base=10ec804f4be0c0925e1c6c36d33b463c1539c105
           git diff --exit-code "$base" HEAD -- src/consensus ':(exclude)src/consensus/tx_check.cpp' ':(exclude)src/consensus/merkle.cpp' ':(exclude)src/consensus/pow/pow_seed_tracker.h' ':(exclude)src/consensus/pow/pow_seed_tracker.cpp' ':(exclude)src/consensus/pow/pow_validation.h' ':(exclude)src/consensus/pow/pow_validation.cpp'
-          git diff --exit-code "$base" HEAD -- src/kernel/chainparams.cpp src/chainparamsbase.cpp src/validation.cpp src/pow.cpp src/randomx
+          git diff --exit-code "$base" HEAD -- src/kernel/chainparams.cpp src/chainparamsbase.cpp src/pow.cpp src/randomx
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/validation.cpp)" = ff5b14a3f37b600965f897d3e38e6f1537672db2
+          test "$(git rev-parse HEAD:src/validation.cpp)" = 486ce6ccac1b04c43a78382d943828f8dac6afd2
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/rpc/mining.cpp)" = 3b6ddfaca2f6dd73f877711b53273e387e324ec7
+          test "$(git rev-parse HEAD:src/rpc/mining.cpp)" = b57944b7f7714a140cc021297c2212f78200366f
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/bench/xnuva_randomx_startup.cpp)" = 28c9897188de548250392fae1e612b045c7367a5
+          test "$(git rev-parse HEAD:src/bench/xnuva_randomx_startup.cpp)" = aa4fd9e7b03f269e95cc8fe27141ac78a8872eef
+          test "$(git rev-parse "$base:src/rpc/mining.cpp")" = 3b6ddfaca2f6dd73f877711b53273e387e324ec7
+          test "$(git rev-parse "$base:src/bench/xnuva_randomx_startup.cpp")" = 28c9897188de548250392fae1e612b045c7367a5
           test "$(git rev-parse HEAD:src/crypto/pow/randomx.h)" = ec985e14e85cccdd4ef70d24a9a140634954ba91
           test "$(git rev-parse HEAD:src/crypto/pow/randomx.cpp)" = 3d8d16e46ed24f5c78a31a56d27a37cbdb50d9e6
           test "$(git rev-parse HEAD:src/crypto/pow/randomx_context.h)" = 3b4b104865e7573369740d15937326fcaf164dd3

@@ -41,8 +41,8 @@
 #include <util/time.h>
 #include <util/translation.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
-#include <xnuva/randomx_context.h>
+#include <consensus/pow/pow_validation.h>
+#include <crypto/pow/randomx_context.h>
 #include <arith_uint256.h>
 #include <validationinterface.h>
 
@@ -156,7 +156,7 @@ static bool GenerateBlock(ChainstateManager& chainman, CBlock&& block, uint64_t&
     }
 
     const auto seed{
-        xnuva::ResolveRandomXSeed(
+        xnuva::pow::ResolveRandomXSeed(
             pindex_prev)
     };
 
@@ -183,7 +183,7 @@ static bool GenerateBlock(ChainstateManager& chainman, CBlock&& block, uint64_t&
      * Consensus validation remains unchanged and continues to
      * use the node's qualified RandomX validation context.
      */
-    xnuva::RandomXMiningHasher mining_hasher{
+    xnuva::pow::RandomXMiningHasher mining_hasher{
         *seed
     };
 
@@ -257,7 +257,7 @@ static bool GenerateBlock(ChainstateManager& chainman, CBlock&& block, uint64_t&
      * optimized search found exactly the same valid RandomX proof.
      */
     const auto final_validation{
-        xnuva::ValidateProofOfWork(
+        xnuva::consensus_pow::ValidateProofOfWork(
             block,
             pindex_prev,
             chainman.GetConsensus(),
@@ -265,7 +265,7 @@ static bool GenerateBlock(ChainstateManager& chainman, CBlock&& block, uint64_t&
     };
 
     if (final_validation !=
-        xnuva::PoWValidationResult::VALID) {
+        xnuva::consensus_pow::PoWValidationResult::VALID) {
 
         throw JSONRPCError(
             RPC_INTERNAL_ERROR,
