@@ -87,6 +87,8 @@ public:
         consensus.BIP66Height = 1;
         consensus.CSVHeight = 1;
         consensus.SegwitHeight = 0;
+        // Owner-approved forward-only Quantum Shield deployment, 2026-12-04.
+        consensus.quantumshield_activation_height = 18000;
         consensus.MinBIP9WarningHeight = 0;
         consensus.powLimit = uint256{"0007ffff00000000000000000000000000000000000000000000000000000000"};
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
