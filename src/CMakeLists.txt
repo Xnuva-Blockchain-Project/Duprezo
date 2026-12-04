@@ -473,7 +473,7 @@ if(DUPREZO_NATIVE_CPU_MINING)
   target_link_libraries(bitcoin_node PRIVATE xnuva::mining xnuva::randomx_foundation)
 endif()
 
-option(DUPREZO_ENABLE_QUANTUMSHIELD "Build native Quantum Shield candidate modules (no consensus activation)" OFF)
+option(DUPREZO_ENABLE_QUANTUMSHIELD "Build native Quantum Shield consensus and wallet support" ON)
 if(DUPREZO_ENABLE_QUANTUMSHIELD)
   if(NOT ENABLE_WALLET)
     message(FATAL_ERROR "Quantum Shield candidate requires wallet support")
