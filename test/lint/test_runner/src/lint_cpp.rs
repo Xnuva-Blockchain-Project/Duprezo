@@ -7,7 +7,8 @@ use std::process::Command;
 use crate::util::{check_output, get_pathspecs_default_excludes, git, LintResult};
 
 pub fn lint_includes_build_config() -> LintResult {
-    let config_path = "./cmake/bitcoin-build-config.h.in";
+    // Read definitions from the canonical template; the generated Bitcoin-named header remains a compatibility include.
+    let config_path = "./cmake/xnuva-build-config.h.in";
     let defines_regex = format!(
         r"^\s*(?!//).*({})",
         check_output(Command::new("grep").args(["define", "--", config_path]))
