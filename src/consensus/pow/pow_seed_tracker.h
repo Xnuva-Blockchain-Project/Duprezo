@@ -69,9 +69,5 @@ private:
 
 } // namespace xnuva::consensus_pow
 
-// Compatibility for legacy internal source consumers; no duplicate implementation.
-namespace xnuva {
-using consensus_pow::RandomXSequentialSeedTracker;
-} // namespace xnuva
 
 #endif // XNUVA_CONSENSUS_POW_SEED_TRACKER_H

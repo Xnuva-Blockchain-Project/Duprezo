@@ -12,13 +12,7 @@ LEGACY = re.compile(
 )
 # Broad imports can hide unqualified uses of the old namespace aliases.
 BROAD = re.compile(r"\busing\s+namespace\s+(?:::)?xnuva\s*;")
-# These paths contain the intentional transitional compatibility declarations.
-# Never exempt any consumer files from the legacy-reference scan.
-CANONICAL = {
-    "src/crypto/pow/randomx.h", "src/crypto/pow/randomx_context.h",
-    "src/crypto/pow/shared_randomx_adapter.h",
-    "src/consensus/pow/pow_seed_tracker.h", "src/consensus/pow/pow_validation.h",
-}
+# Canonical headers must no longer expose transitional aliases.
 SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".ipp",
             ".inl", ".inc", ".cmake", ".in", ".py", ".sh", ".am", ".ac", ".mk",
             ".mm", ".m", ".pro", ".pri"}
@@ -50,7 +44,7 @@ def audit(root):
     for hit in hits:
         print(hit)
     print("FAIL: legacy consumers remain" if hits else "PASS: no explicit legacy consumers or broad xnuva imports")
-    print("Transitional aliases are not removed by this audit; compilation remains mandatory.")
+    print("Source consumer audit only; alias-free compilation remains mandatory.")
     return int(bool(hits))
 
 

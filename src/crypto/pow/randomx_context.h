@@ -144,14 +144,5 @@ private:
 
 } // namespace xnuva::pow
 
-// Compatibility for legacy internal source consumers; no duplicate implementation.
-namespace xnuva {
-using pow::RandomXSeed;
-using pow::ResolveRandomXSeed;
-using pow::RandomXResourceError;
-using pow::RandomXMiningHasher;
-using pow::RandomXLightCache;
-using pow::RandomXLightContextCache;
-} // namespace xnuva
 
 #endif // XNUVA_CRYPTO_POW_RANDOMX_CONTEXT_H

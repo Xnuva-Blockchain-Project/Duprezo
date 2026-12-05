@@ -43,13 +43,5 @@ uint256 RandomXHeaderHashV2(
 
 } // namespace xnuva::pow
 
-// Compatibility for legacy internal source consumers; no duplicate implementation.
-namespace xnuva {
-using pow::RANDOMX_SEED_EPOCH_BLOCKS;
-using pow::RANDOMX_SEED_EPOCH_LAG;
-using pow::RandomXSeedHeight;
-using pow::RandomXHashV2;
-using pow::RandomXHeaderHashV2;
-} // namespace xnuva
 
 #endif // XNUVA_CRYPTO_POW_RANDOMX_H

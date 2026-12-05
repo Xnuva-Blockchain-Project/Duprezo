@@ -79,13 +79,5 @@ PoWValidationResult ValidateRandomXProofOfWork(
 
 } // namespace xnuva::consensus_pow
 
-// Compatibility for legacy internal source consumers; no duplicate implementation.
-namespace xnuva {
-using consensus_pow::PoWValidationResult;
-using consensus_pow::ValidateProofOfWork;
-using consensus_pow::ValidateRandomXProofOfWork;
-using pow::RandomXLightContextCache;
-using pow::RandomXSeed;
-} // namespace xnuva
 
 #endif // XNUVA_CONSENSUS_POW_VALIDATION_H

@@ -67,6 +67,4 @@ public:
 };
 
 } // namespace xnuva::pow::shared_adapter
-// Compatibility for existing native mining and comparison consumers.
-namespace xnuva { namespace shared_adapter = pow::shared_adapter; }
 #endif
