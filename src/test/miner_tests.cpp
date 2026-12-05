@@ -22,7 +22,7 @@
 #include <util/time.h>
 #include <util/translation.h>
 #include <validation.h>
-#include <xnuva/pow_validation.h>
+#include <consensus/pow/pow_validation.h>
 #include <versionbits.h>
 #include <pow.h>
 
@@ -810,7 +810,7 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
 
             while (true) {
                 const auto result{
-                    xnuva::ValidateProofOfWork(
+                    xnuva::consensus_pow::ValidateProofOfWork(
                         block,
                         pindex_prev,
                         Assert(m_node.chainman)->GetConsensus(),
@@ -819,9 +819,9 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
 
                 BOOST_REQUIRE(
                     result !=
-                    xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE);
+                    xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE);
 
-                if (result != xnuva::PoWValidationResult::VALID) {
+                if (result != xnuva::consensus_pow::PoWValidationResult::VALID) {
                     break;
                 }
 
@@ -893,20 +893,20 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
 
         while (true) {
             const auto result{
-                xnuva::ValidateProofOfWork(
+                xnuva::consensus_pow::ValidateProofOfWork(
                     block,
                     pindex_prev,
                     Assert(m_node.chainman)->GetConsensus(),
                     Assert(m_node.chainman)->m_blockman.RandomXContexts())
             };
 
-            if (result == xnuva::PoWValidationResult::VALID) {
+            if (result == xnuva::consensus_pow::PoWValidationResult::VALID) {
                 break;
             }
 
             BOOST_REQUIRE(
                 result !=
-                xnuva::PoWValidationResult::CONTEXT_UNAVAILABLE);
+                xnuva::consensus_pow::PoWValidationResult::CONTEXT_UNAVAILABLE);
 
             ++block.nNonce;
             BOOST_REQUIRE(block.nNonce != 0);
