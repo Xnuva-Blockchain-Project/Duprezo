@@ -6,6 +6,7 @@
 #include <kernel/chainparams.h>
 
 #include <consensus/amount.h>
+#include <consensus/consensus.h>
 #include <consensus/merkle.h>
 #include <consensus/params.h>
 #include <crypto/hex_base.h>
@@ -510,6 +511,14 @@ public:
         pchMessageStart[1] = 0xeb;
         pchMessageStart[2] = 0xaa;
         pchMessageStart[3] = 0x99;
+#ifdef DUPREZO_QS_MULTINODE_DIAGNOSTIC
+        // Separate disposable network; ordinary regtest/mainnet remain unchanged.
+        consensus.quantumshield_activation_height = COINBASE_MATURITY + 1;
+        pchMessageStart[0] = 0x44;
+        pchMessageStart[1] = 0x50;
+        pchMessageStart[2] = 0x51;
+        pchMessageStart[3] = 0x34;
+#endif
         nDefaultPort = 29452;
         nPruneAfterHeight = opts.fastprune ? 100 : 1000;
         m_assumed_blockchain_size = 0;
