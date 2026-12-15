@@ -275,6 +275,23 @@ if(XNUVA_SHARED_LOCALISATION)
 else()
   add_subdirectory(locale)
 endif()
+
+# Coin-specific presentation translations; keep the pinned shared module intact.
+set(duprezo_branding_qm_files)
+foreach(language IN ITEMS de es fr it)
+  set(ts_file "${PROJECT_SOURCE_DIR}/localisation/branding/${language}.ts")
+  set(qm_file "${CMAKE_CURRENT_BINARY_DIR}/branding/${language}.qm")
+  add_custom_command(
+    OUTPUT "${qm_file}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/branding"
+    COMMAND "$<TARGET_FILE:Qt6::lrelease>" "${ts_file}" -nounfinished -qm "${qm_file}"
+    DEPENDS "${ts_file}" Qt6::lrelease
+    VERBATIM)
+  set_source_files_properties("${qm_file}" PROPERTIES GENERATED TRUE QT_RESOURCE_ALIAS "${language}.qm")
+  list(APPEND duprezo_branding_qm_files "${qm_file}")
+endforeach()
+qt6_add_resources(xnuva_core_gui duprezo_branding PREFIX "/duprezo-branding" FILES ${duprezo_branding_qm_files})
+
 target_compile_definitions(xnuva_core_gui PRIVATE
   XNUVA_DISPLAY_TICKER="${XNUVA_ID_ticker}"
   XNUVA_DISPLAY_BASE_UNIT="${XNUVA_ID_base_unit_singular}")

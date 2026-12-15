@@ -74,17 +74,8 @@
         <source>C&amp;hoose</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+6"/>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>These are your Bitcoin addresses for receiving payments. Use the &apos;Create new receiving address&apos; button in the receive tab to create new addresses.
-Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
+    
     <message>
         <location line="+8"/>
         <source>&amp;Copy Address</source>
@@ -131,6 +122,16 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <location line="-36"/>
         <source>Exporting Failed</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These are your Duprezo addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>These are your Duprezo addresses for sending payments. Always check the amount and the receiving address before sending coins.</translation>
+    </message>
+    <message>
+        <source>These are your Duprezo addresses for receiving payments. Use the &apos;Create new receiving address&apos; button in the receive tab to create new addresses.
+Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
+        <translation>These are your Duprezo addresses for receiving payments. Use the &apos;Create new receiving address&apos; button in the receive tab to create new addresses.
+Signing is only possible with addresses of the type &apos;legacy&apos;.</translation>
     </message>
 </context>
 <context>
@@ -448,11 +449,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Proxy is &lt;b&gt;enabled&lt;/b&gt;: %1</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="-1250"/>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Send coins to a Bitcoin address</translation>
-    </message>
+    
     <message>
         <location line="+53"/>
         <source>Backup wallet to another location</source>
@@ -503,21 +500,13 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Sign &amp;message…</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+1"/>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Sign messages with your Bitcoin addresses to prove you own them</translation>
-    </message>
+    
     <message>
         <location line="+1"/>
         <source>&amp;Verify message…</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+1"/>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verify messages to ensure they were signed with specified Bitcoin addresses</translation>
-    </message>
+    
     <message>
         <location line="+1"/>
         <source>&amp;Load PSBT from file…</source>
@@ -972,6 +961,18 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Original message:</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Send coins to a Duprezo address</source>
+        <translation>Send coins to a Duprezo address</translation>
+    </message>
+    <message>
+        <source>Sign messages with your Duprezo addresses to prove you own them</source>
+        <translation>Sign messages with your Duprezo addresses to prove you own them</translation>
+    </message>
+    <message>
+        <source>Verify messages to ensure they were signed with specified Duprezo addresses</source>
+        <translation>Verify messages to ensure they were signed with specified Duprezo addresses</translation>
+    </message>
 </context>
 <context>
     <name>CoinControlDialog</name>
@@ -1303,11 +1304,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Edit sending address</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+77"/>
-        <source>The entered address &quot;%1&quot; is not a valid Bitcoin address.</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+33"/>
         <source>Address &quot;%1&quot; already exists as a receiving address with label &quot;%2&quot; and so cannot be added as a sending address.</source>
@@ -1327,6 +1324,10 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <location line="+5"/>
         <source>New key generation failed.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The entered address &quot;%1&quot; is not a valid Duprezo address.</source>
+        <translation>The entered address &quot;%1&quot; is not a valid Duprezo address.</translation>
     </message>
 </context>
 <context>
@@ -1374,6 +1375,26 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Command-line options</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The %1 application provides a graphical interface for interacting with %2.</source>
+        <translation>The %1 application provides a graphical interface for interacting with %2.</translation>
+    </message>
+    <message>
+        <source>It combines the core node with a user-friendly interface for wallet management, transaction history, and network statistics.</source>
+        <translation>It combines the core node with a user-friendly interface for wallet management, transaction history, and network statistics.</translation>
+    </message>
+    <message>
+        <source>It is suitable for users who prefer a graphical over a command-line interface.</source>
+        <translation>It is suitable for users who prefer a graphical over a command-line interface.</translation>
+    </message>
+    <message>
+        <source>You can optionally specify a payment URI, for example in the BIP21 format.</source>
+        <translation>You can optionally specify a payment URI, for example in the BIP21 format.</translation>
+    </message>
+    <message>
+        <source>Usage: %1 [options] [URI]</source>
+        <translation>Usage: %1 [options] [URI]</translation>
+    </message>
 </context>
 <context>
     <name>Intro</name>
@@ -1412,11 +1433,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>This initial synchronisation is very demanding, and may expose hardware problems with your computer that had previously gone unnoticed. Each time you run %1, it will continue downloading where it left off.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="-10"/>
-        <source>When you click OK, %1 will begin to download and process the full %4 block chain (%2 GB) starting with the earliest transactions in %3 when %4 initially launched.</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+20"/>
         <source>If you have chosen to limit block chain storage (pruning), the historical data must still be downloaded and processed, but will be deleted afterward to keep your disk usage low.</source>
@@ -1432,11 +1449,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <source>Use a custom data directory:</source>
         <translation>Use a custom data directory:</translation>
     </message>
-    <message>
-        <location filename="../intro.cpp" line="+54"/>
-        <source>Bitcoin</source>
-        <translation type="unfinished">Bitcoin</translation>
-    </message>
+    
     <message numerus="yes">
         <location line="+164"/>
         <source>%n GB of space available</source>
@@ -1504,6 +1517,10 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <location line="+30"/>
         <source>Error</source>
         <translation>Error</translation>
+    </message>
+    <message>
+        <source>When you click OK, %1 will begin to download and process the full blockchain (%2 GB), including its historical transactions.</source>
+        <translation>When you click OK, %1 will begin to download and process the full blockchain (%2 GB), including its historical transactions.</translation>
     </message>
 </context>
 <context>
@@ -2467,15 +2484,15 @@ Due to widespread security flaws in BIP70 it&apos;s strongly recommended that an
 If you are receiving this error you should request the merchant provide a BIP21 compatible URI.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="-10"/>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+9"/>
         <source>Payment request file handling</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>URI cannot be parsed! This can be caused by an invalid Duprezo address or malformed URI parameters.</source>
+        <translation>URI cannot be parsed! This can be caused by an invalid Duprezo address or malformed URI parameters.</translation>
     </message>
 </context>
 <context>
@@ -2560,11 +2577,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Amount</source>
         <translation type="unfinished">Amount</translation>
     </message>
-    <message>
-        <location filename="../guiutil.cpp" line="+138"/>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+288"/>
         <source>Ctrl+W</source>
@@ -2821,6 +2834,10 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <location line="+1"/>
         <source>Custom…</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a Duprezo address (e.g. %1)</source>
+        <translation>Enter a Duprezo address (e.g. %1)</translation>
     </message>
 </context>
 <context>
@@ -4290,11 +4307,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
             <numerusform>Estimated to begin confirmation within %n blocks.</numerusform>
         </translation>
     </message>
-    <message>
-        <location line="+99"/>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+5"/>
         <source>Warning: Unknown change address</source>
@@ -4314,6 +4327,10 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <location line="+21"/>
         <source>(no label)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning: Invalid Duprezo address</source>
+        <translation>Warning: Invalid Duprezo address</translation>
     </message>
 </context>
 <context>
@@ -4338,11 +4355,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>Choose previously used address</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="-7"/>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+23"/>
         <source>Alt+A</source>
@@ -4399,6 +4412,14 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the XNUVA network.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The Duprezo address to send the payment to</source>
+        <translation>The Duprezo address to send the payment to</translation>
+    </message>
+    <message>
+        <source>A message that was attached to the xnuva: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Duprezo network.</source>
+        <translation>A message that was attached to the xnuva: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Duprezo network.</translation>
+    </message>
 </context>
 <context>
     <name>SendConfirmationDialog</name>
@@ -4443,11 +4464,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive Duprezo coins sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+18"/>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+7"/>
         <location line="+216"/>
@@ -4486,11 +4503,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>Copy the current signature to the clipboard</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+21"/>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Sign the message to prove you own this Bitcoin address</translation>
-    </message>
+    
     <message>
         <location line="+3"/>
         <source>Sign &amp;Message</source>
@@ -4517,11 +4530,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>Enter the receiver&apos;s address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+21"/>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+29"/>
         <location line="+3"/>
@@ -4534,11 +4543,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <source>The signature given when the message was signed</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+9"/>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verify the message to ensure it was signed with the specified Bitcoin address</translation>
-    </message>
+    
     <message>
         <location line="+3"/>
         <source>Verify &amp;Message</source>
@@ -4622,6 +4627,22 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <location line="-29"/>
         <source>Message verified.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Duprezo address to sign the message with</source>
+        <translation>The Duprezo address to sign the message with</translation>
+    </message>
+    <message>
+        <source>Sign the message to prove you own this Duprezo address</source>
+        <translation>Sign the message to prove you own this Duprezo address</translation>
+    </message>
+    <message>
+        <source>The Duprezo address the message was signed with</source>
+        <translation>The Duprezo address the message was signed with</translation>
+    </message>
+    <message>
+        <source>Verify the message to ensure it was signed with the specified Duprezo address</source>
+        <translation>Verify the message to ensure it was signed with the specified Duprezo address</translation>
     </message>
 </context>
 <context>

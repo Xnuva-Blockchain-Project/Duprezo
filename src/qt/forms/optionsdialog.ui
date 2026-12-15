@@ -779,8 +779,8 @@
          <item>
           <widget class="QLabel" name="moneyFont_preview">
            <property name="text">
-            <string notr="true">111.11111111 XNUV
-909.09090909 XNUV</string>
+            <string notr="true">111.11111111 DPZE
+909.09090909 DPZE</string>
            </property>
           </widget>
          </item>

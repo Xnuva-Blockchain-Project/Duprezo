@@ -18,6 +18,8 @@
 #include <cstdio>
 
 #include <QCloseEvent>
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QLabel>
 #include <QMainWindow>
 #include <QRegularExpression>
@@ -56,11 +58,12 @@ HelpMessageDialog::HelpMessageDialog(QWidget *parent, bool about) :
         ui->helpMessage->setVisible(false);
     } else {
         setWindowTitle(tr("Command-line options"));
-        QString header = "The bitcoin-qt application provides a graphical interface for interacting with " CLIENT_NAME ".\n\n"
-                         "It combines the core functionalities of bitcoind with a user-friendly interface for wallet management, transaction history, and network statistics.\n\n"
-                         "It is suitable for users who prefer a graphical over a command-line interface.\n\n"
-                         "You can optionally specify a payment [URI], in e.g. the BIP21 URI format.\n\n"
-                         "Usage: bitcoin-qt [options] [URI]\n\n";
+        const QString executable = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
+        const QString header = tr("The %1 application provides a graphical interface for interacting with %2.").arg(executable, QString::fromUtf8(CLIENT_NAME)) + QStringLiteral("\n\n") +
+            tr("It combines the core node with a user-friendly interface for wallet management, transaction history, and network statistics.") + QStringLiteral("\n\n") +
+            tr("It is suitable for users who prefer a graphical over a command-line interface.") + QStringLiteral("\n\n") +
+            tr("You can optionally specify a payment URI, for example in the BIP21 format.") + QStringLiteral("\n\n") +
+            tr("Usage: %1 [options] [URI]").arg(executable) + QStringLiteral("\n\n");
         QTextCursor cursor(ui->helpMessage->document());
         cursor.insertText(version);
         cursor.insertBlock();

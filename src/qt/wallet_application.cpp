@@ -109,9 +109,11 @@ static QString GetLangTerritory()
 }
 
 /** Set up translations */
-static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTranslator, QTranslator &translatorBase, QTranslator &translator)
+static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTranslator, QTranslator &translatorBase, QTranslator &translator, QTranslator &brandingBase, QTranslator &brandingTerritory)
 {
-    // Remove old translators
+    // Remove old translators, including coin-specific branding translations.
+    QApplication::removeTranslator(&brandingTerritory);
+    QApplication::removeTranslator(&brandingBase);
     QApplication::removeTranslator(&qtTranslatorBase);
     QApplication::removeTranslator(&qtTranslator);
     QApplication::removeTranslator(&translatorBase);
@@ -123,7 +125,8 @@ static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTrans
 
     // Convert to "de" only by truncating "_DE"
     QString lang = lang_territory;
-    lang.truncate(lang_territory.lastIndexOf('_'));
+    const qsizetype separator = lang_territory.lastIndexOf('_');
+    if (separator >= 0) lang.truncate(separator);
 
     // Load language files for configured locale:
     // - First load the translator for the base language, without territory
@@ -136,7 +139,7 @@ static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTrans
     }
 
     // Load e.g. qt_de_DE.qm
-    if (qtTranslator.load("qt_" + lang_territory, translation_path)) {
+    if (lang_territory != lang && qtTranslator.load("qt_" + lang_territory, translation_path)) {
         QApplication::installTranslator(&qtTranslator);
     }
 
@@ -146,8 +149,17 @@ static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTrans
     }
 
     // Load e.g. bitcoin_de_DE.qm (shortcut "de_DE" needs to be defined in bitcoin.qrc)
-    if (translator.load(lang_territory, ":/translations/")) {
+    if (lang_territory != lang && translator.load(lang_territory, ":/translations/")) {
         QApplication::installTranslator(&translator);
+    }
+
+    // Install the narrow presentation extension after inherited catalogues.
+    // Other keys continue to use the shared module or the native catalogue.
+    if (brandingBase.load(lang, ":/duprezo-branding/")) {
+        QApplication::installTranslator(&brandingBase);
+    }
+    if (lang_territory != lang && brandingTerritory.load(lang_territory, ":/duprezo-branding/")) {
+        QApplication::installTranslator(&brandingTerritory);
     }
 }
 
@@ -493,6 +505,7 @@ int GuiMain(int argc, char* argv[])
 
     /// 1. Basic Qt initialization (not dependent on parameters or configuration)
     Q_INIT_RESOURCE(bitcoin);
+    Q_INIT_RESOURCE(duprezo_branding);
 #ifdef XNUVA_SHARED_LOCALISATION
     Q_INIT_RESOURCE(xnuva_localisation);
 #else
@@ -562,8 +575,8 @@ int GuiMain(int argc, char* argv[])
 
     /// 4. Initialization of translations, so that intro dialog is in user's language
     // Now that QSettings are accessible, initialize translations
-    QTranslator qtTranslatorBase, qtTranslator, translatorBase, translator;
-    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator);
+    QTranslator qtTranslatorBase, qtTranslator, translatorBase, translator, brandingBase, brandingTerritory;
+    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator, brandingBase, brandingTerritory);
 
     // Show help message immediately after parsing command-line options (for "-lang") and setting locale,
     // but before showing splash screen.
@@ -612,7 +625,7 @@ int GuiMain(int argc, char* argv[])
     // Allow for separate UI settings for testnets
     QApplication::setApplicationName(networkStyle->getAppName());
     // Re-initialize translations after changing application name (language in network-specific settings can be different)
-    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator);
+    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator, brandingBase, brandingTerritory);
 
 #ifdef ENABLE_WALLET
     /// 8. URI IPC sending
