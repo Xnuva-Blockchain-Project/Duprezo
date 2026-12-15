@@ -37,7 +37,10 @@
   <string>Bitcoin-Qt</string>
 
   <key>CFBundleName</key>
-  <string>Xnuva Core</string>
+  <string>Duprezo Core</string>
+
+  <key>CFBundleDisplayName</key>
+  <string>Duprezo Core</string>
 
   <key>LSHasLocalizedDisplayName</key>
   <true/>

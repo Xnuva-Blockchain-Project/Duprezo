@@ -54,9 +54,11 @@ NetworkStyle::NetworkStyle(const QString &_appName, const int iconColorHueShift,
                 // get hue value
                 col.getHsl(&h,&s,&l);
 
-                // rotate color on RGB color circle
-                // 70° should end up with the typical "testnet" green
-                h+=iconColorHueShift;
+                // Rotate the hue for the selected network. Wrap the hue for
+                // artwork spanning the full colour circle; leave achromatic pixels intact.
+                if (h >= 0) {
+                    h = (h + iconColorHueShift) % 360;
+                }
 
                 // change saturation value
                 if(s>iconColorSaturationReduction)

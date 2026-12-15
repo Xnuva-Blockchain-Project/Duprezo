@@ -245,7 +245,9 @@ The exact launch state and immutable chain identity are recorded in:
 
 ## Branding
 
-The XNUV coin artwork used by the project is stored at [doc/assets/xnuva-coin.png](doc/assets/xnuva-coin.png).
+The permanent Duprezo Core identity uses an antique-bronze Roman aqueduct and shield emblem, with emerald green. The [currency emblem](doc/assets/duprezo-coin.png) and [wallet splash screen](src/qt/res/icons/xnuva-splash.png) do not embed a version, release stage or seasonal label. The wallet renders its current version and network at runtime.
+
+The historical XNUV coin artwork remains archived at [doc/assets/xnuva-coin.png](doc/assets/xnuva-coin.png). See [artwork provenance and compatibility boundaries](docs/CHRISTMAS_ALPHA_GUI_ARTWORK.md).
 
 ## Development policy
 
