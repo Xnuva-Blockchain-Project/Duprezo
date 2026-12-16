@@ -203,6 +203,8 @@ jobs:
           set -euxo pipefail
           HOME="$(mktemp -d)" DUPREZO_TEST_AUTOSTART=1 QT_QPA_PLATFORM=minimal build/bin/test_bitcoin-qt 2>&1 | tee evidence/autostart-isolation.txt
           grep -E 'PASS.*autostartIsolation' evidence/autostart-isolation.txt
+          HOME="$(mktemp -d)" DUPREZO_TEST_WALLET_GUI=1 QT_QPA_PLATFORM=minimal build/bin/test_bitcoin-qt 2>&1 | tee evidence/wallet-gui.txt
+          grep -E 'PASS.*WalletTests::walletTests' evidence/wallet-gui.txt
       - name: Preserve exact Windows GUI test separately
         if: matrix.platform == 'windows-x86_64'
         run: |
@@ -401,6 +403,11 @@ jobs:
           & gui-test/test_bitcoin-qt.exe 2>&1 | Tee-Object -FilePath native-evidence/autostart-isolation.txt
           if ($LASTEXITCODE -ne 0) { throw 'Native autostart qualification failed' }
           if ((Get-Content native-evidence/autostart-isolation.txt -Raw) -notmatch 'PASS.*autostartIsolation') { throw 'No autostart isolation PASS recorded' }
+          Remove-Item Env:DUPREZO_TEST_AUTOSTART
+          $env:DUPREZO_TEST_WALLET_GUI = '1'
+          & gui-test/test_bitcoin-qt.exe 2>&1 | Tee-Object -FilePath native-evidence/wallet-gui.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native wallet GUI qualification failed' }
+          if ((Get-Content native-evidence/wallet-gui.txt -Raw) -notmatch 'PASS.*WalletTests::walletTests') { throw 'No wallet GUI PASS recorded' }
       - name: Upload native Windows evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -83,6 +83,11 @@ int main(int argc, char* argv[])
             OptionTests options_tests(app.node());
             num_test_failures += QTest::qExec(&options_tests,
                 QStringList{"test_bitcoin-qt", "autostartIsolation"});
+#ifdef ENABLE_WALLET
+        } else if (qEnvironmentVariableIsSet("DUPREZO_TEST_WALLET_GUI")) {
+            WalletTests wallet_tests(app.node());
+            num_test_failures += QTest::qExec(&wallet_tests);
+#endif
         } else {
             AppTests app_tests(app);
             num_test_failures += QTest::qExec(&app_tests);
