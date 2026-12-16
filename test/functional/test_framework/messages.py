@@ -41,8 +41,8 @@ MINIMUM_BLOCK_RESERVED_WEIGHT = 2000
 MAX_BLOOM_FILTER_SIZE = 36000
 MAX_BLOOM_HASH_FUNCS = 50
 
-COIN = 100000000  # 1 btc in satoshis
-MAX_MONEY = 21000000 * COIN
+COIN = 100000000  # Atomic units per DPZE
+MAX_MONEY = 50_000_000 * COIN  # Match src/consensus/amount.h
 
 MAX_BIP125_RBF_SEQUENCE = 0xfffffffd  # Sequence number that is rbf-opt-in (BIP 125) and csv-opt-out (BIP 68)
 MAX_SEQUENCE_NONFINAL = 0xfffffffe  # Sequence number that is csv-opt-out (BIP 68)
@@ -708,7 +708,7 @@ class CTransaction:
 
     def is_valid(self):
         for tout in self.vout:
-            if tout.nValue < 0 or tout.nValue > 21000000 * COIN:
+            if tout.nValue < 0 or tout.nValue > MAX_MONEY:
                 return False
         return True
 
@@ -1928,6 +1928,21 @@ class msg_sendtxrcncl:
             (self.version, self.salt)
 
 class TestFrameworkScript(unittest.TestCase):
+    def test_transaction_output_money_range(self):
+        self.assertEqual(MAX_MONEY, 50_000_000 * COIN)
+        tx = CTransaction()
+        for amount, valid in (
+            (-1, False),
+            (0, True),
+            (21_000_000 * COIN + 1, True),
+            (MAX_MONEY - 1, True),
+            (MAX_MONEY, True),
+            (MAX_MONEY + 1, False),
+        ):
+            with self.subTest(amount=amount):
+                tx.vout = [CTxOut(amount)]
+                self.assertEqual(tx.is_valid(), valid)
+
     def test_addrv2_encode_decode(self):
         def check_addrv2(ip, net):
             addr = CAddress()
