@@ -1,0 +1,17 @@
+name: Duprezo DP-R5B source consumer audit
+on:
+  push:
+    branches: [correction/dp-r5-legacy-consumers-20261205]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Audit exact corrected source
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B contrib/duprezo/audit_pow_consumers.py

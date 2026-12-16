@@ -1,0 +1,75 @@
+name: Duprezo Profundus shared consensus equivalence
+on:
+  push:
+    branches: [development/duprezo-profundus]
+    paths:
+      - src/consensus/tx_check.cpp
+      - src/consensus/merkle.cpp
+      - src/util/feefrac.h
+      - src/test/shared_consensus_equivalence_tests.cpp
+      - CMakeLists.txt
+      - ProfundusModulePins.json
+      - .github/workflows/duprezo-profundus-consensus-equivalence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  native-equivalence:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 120
+    steps:
+      - name: Install native dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build pkgconf python3 libevent-dev libboost-dev libsqlite3-dev libssl-dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact reviewed consensus delta
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          base=10ec804f4be0c0925e1c6c36d33b463c1539c105
+          git diff --exit-code "$base" HEAD -- src/consensus ':(exclude)src/consensus/tx_check.cpp' ':(exclude)src/consensus/merkle.cpp' ':(exclude)src/consensus/pow/pow_seed_tracker.h' ':(exclude)src/consensus/pow/pow_seed_tracker.cpp' ':(exclude)src/consensus/pow/pow_validation.h' ':(exclude)src/consensus/pow/pow_validation.cpp'
+          git diff --exit-code "$base" HEAD -- src/kernel/chainparams.cpp src/chainparamsbase.cpp src/pow.cpp src/randomx
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/validation.cpp)" = ff5b14a3f37b600965f897d3e38e6f1537672db2
+          test "$(git rev-parse HEAD:src/validation.cpp)" = 486ce6ccac1b04c43a78382d943828f8dac6afd2
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/rpc/mining.cpp)" = 3b6ddfaca2f6dd73f877711b53273e387e324ec7
+          test "$(git rev-parse HEAD:src/rpc/mining.cpp)" = b57944b7f7714a140cc021297c2212f78200366f
+          test "$(git rev-parse 607c844bf8f611c28497349959b97472e8f2f0a7:src/bench/xnuva_randomx_startup.cpp)" = 28c9897188de548250392fae1e612b045c7367a5
+          test "$(git rev-parse HEAD:src/bench/xnuva_randomx_startup.cpp)" = aa4fd9e7b03f269e95cc8fe27141ac78a8872eef
+          test "$(git rev-parse "$base:src/rpc/mining.cpp")" = 3b6ddfaca2f6dd73f877711b53273e387e324ec7
+          test "$(git rev-parse "$base:src/bench/xnuva_randomx_startup.cpp")" = 28c9897188de548250392fae1e612b045c7367a5
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx.h)" = ec985e14e85cccdd4ef70d24a9a140634954ba91
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx.cpp)" = 3d8d16e46ed24f5c78a31a56d27a37cbdb50d9e6
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx_context.h)" = 3b4b104865e7573369740d15937326fcaf164dd3
+          test "$(git rev-parse HEAD:src/crypto/pow/randomx_context.cpp)" = 8a679626ea4fb4b415d925aee31911015dcb0e30
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.h)" = 0bcc35d144bd74a9965d48017863b4c45bcd3cfa
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_seed_tracker.cpp)" = ab575f60b556a49bd8183d86f48917f67db4dba4
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_validation.h)" = 02f05abc72270a5355ad61b3d002c791f26f1084
+          test "$(git rev-parse HEAD:src/consensus/pow/pow_validation.cpp)" = 66f151ad1042eb5a669af3367a58c44ed7b52414
+          test "$(git rev-parse HEAD:src/crypto/pow/shared_randomx_adapter.h)" = 4d10abf296765c6ecdf3788e548390abc778316d
+          test "$(git rev-parse "$base:src/xnuva/randomx.cpp")" = "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx.cpp)"
+          test "$(git rev-parse "$base:src/xnuva/randomx_context.cpp")" = "$(git rev-parse 5c2e7cc3cb3c6b2ca85000c494b292000af0b0d9:src/xnuva/randomx_context.cpp)"
+          test "$(git hash-object src/consensus/tx_check.cpp)" = 5cacc81e9f52dbef8eac2e27b0eb481ae6617a73
+          test "$(git hash-object src/consensus/merkle.cpp)" = 4b65b6c1ebcc80081563e3db4f663a36e1e972c2
+          test "$(git hash-object src/util/feefrac.h)" = 28973dcc1a9b35e99927cc4f24f66912a4f4d386
+          python3 -B contrib/duprezo/qualify_source.py --help
+      - name: Configure pinned shared modules
+        run: cmake -G Ninja -S . -B /tmp/dpze-equivalence -DCMAKE_BUILD_TYPE=Release -DENABLE_IPC=OFF -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI=OFF -DWITH_CCACHE=OFF
+      - name: Build native tests
+        run: cmake --build /tmp/dpze-equivalence --parallel 2 --target test_bitcoin
+      - name: Run affected native and differential suites
+        run: |
+          ctest --test-dir /tmp/dpze-equivalence --parallel 1 --output-on-failure --no-tests=error -R '^(amount_tests|transaction_tests|merkle_tests|feefrac_tests|feerate_tests|shared_consensus_equivalence_tests)$' --output-junit /tmp/dpze-equivalence.xml
+          python3 -B - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases=list(ET.parse("/tmp/dpze-equivalence.xml").getroot().iter("testcase"))
+          required={"amount_tests","transaction_tests","merkle_tests","feefrac_tests","shared_consensus_equivalence_tests"}
+          assert required <= {c.attrib["name"] for c in cases}
+          assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+          PY
+          test -z "$(git status --porcelain --untracked-files=all)"

@@ -1,0 +1,45 @@
+# Copyright (c) 2025-present The Bitcoin Core developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit/.
+
+include_guard(GLOBAL)
+include(GNUInstallDirs)
+
+function(install_binary_component component)
+  cmake_parse_arguments(PARSE_ARGV 1
+    IC                          # prefix
+    "HAS_MANPAGE;INTERNAL"      # options
+    "TARGET"                    # one_value_keywords
+    ""                          # multi_value_keywords
+  )
+  if(IC_TARGET)
+    set(target_name "${IC_TARGET}")
+  else()
+    set(target_name "${component}")
+  endif()
+  if(DUPREZO_EXPERIMENTAL_BINARY_NAMES)
+    xnuva_binary_name("${component}" output_name)
+  else()
+    string(REGEX REPLACE "^bitcoin" "xnuva" output_name "${component}")
+  endif()
+  set_target_properties(${target_name} PROPERTIES OUTPUT_NAME "${output_name}")
+  if(IC_TARGET)
+    add_custom_target(${component})
+    add_dependencies(${component} ${target_name})
+  endif()
+  if(IC_INTERNAL)
+    set(runtime_dest ${CMAKE_INSTALL_LIBEXECDIR})
+  else()
+    set(runtime_dest ${CMAKE_INSTALL_BINDIR})
+  endif()
+  install(TARGETS ${target_name}
+    RUNTIME DESTINATION ${runtime_dest}
+    COMPONENT ${component}
+  )
+  if(INSTALL_MAN AND IC_HAS_MANPAGE)
+    install(FILES ${PROJECT_SOURCE_DIR}/doc/man/${component}.1
+      DESTINATION ${CMAKE_INSTALL_MANDIR}/man1
+      COMPONENT ${component}
+    )
+  endif()
+endfunction()

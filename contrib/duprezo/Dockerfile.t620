@@ -1,0 +1,10 @@
+# Isolated build/test toolchain; never install these packages on the live host.
+FROM debian:trixie
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates git build-essential cmake ninja-build pkgconf python3 \
+    libevent-dev libboost-dev libsqlite3-dev libssl-dev openssl \
+    qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN openssl version && cmake --version && c++ --version && python3 --version
+ENV PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen GIT_OPTIONAL_LOCKS=0
+WORKDIR /campaign

@@ -1,23 +1,306 @@
-> [!IMPORTANT]
-> **XNUVA Blockchain Project — Resumption of Currency Modernisation (8 December 2026)**
->
-> Following the successful establishment of the [Uminta](https://github.com/Xnuva-Blockchain-Project/Uminta) mainnet and significant advances in the Profundus engineering architecture, the XNUVA Blockchain Project has decided to resume the independent modernisation programmes of its six existing cryptocurrencies: Aurzola, Denzuve, Duprezo, Asveru, Sestovi and Numoneta. This decision supersedes the development freeze announced on 6 December 2026.
->
-> **A common technological foundation.** Uminta represents an important milestone in the development of our blockchain technology, bringing together native RandomX CPU mining, integrated Proof of Stake, Quantum Shield and a modular engineering architecture. The experience and technology gained through Uminta will provide a reference foundation for the continued modernisation of our six existing currencies, subject to their individual consensus, historical and monetary requirements.
->
-> **Preservation and continuity.** Each currency will retain its independent identity, blockchain history, ownership and established monetary policies. Previously agreed modernisation objectives will resume from their preserved development checkpoints. Existing engineering work and qualification evidence will be retained. Development will proceed methodically, one currency at a time after completion of Uminta, with independent technical review and rigorous [Golden Standard qualification](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation). Reliability, security and long-term sustainability will take precedence over release deadlines.
->
-> **Voluntary migration and historical restitution.** Uminta will continue to serve as a planned permanent voluntary inbound migration option for holders of the six currencies. Holders who prefer not to await the completion of their currency's modernisation will be able to request migration once the applicable swap mechanisms have been qualified and activated, subject to verified deposits and entitlements, reserve availability and reconciliation. Existing historical restitution commitments, particularly those associated with Numoneta, remain preserved. Appropriate reconciliation safeguards will prevent duplicate claims or compensation. Migration will remain entirely voluntary; no holder will be required to surrender or convert their existing cryptocurrency.
->
-> **Development status.** All six currency modernisation programmes are restored to development status. This announcement does not constitute a production software release, activation of new consensus rules or commencement of live currency swaps. No conversion rates, guaranteed redemption or release dates are being announced.
->
-> **No action is presently required from holders. Do not send coins, wallet files, private keys or recovery phrases in anticipation of a swap.** Any future migration procedure will be announced separately through official project channels after qualification.
->
-> The XNUVA Blockchain Project remains committed to preserving its blockchain heritage while developing secure, independent and sustainable cryptocurrency technology.
->
-> **Seven currencies. One technological foundation. A shared commitment to engineering excellence.**
->
-> *XNUVA Blockchain Project*
+# Duprezo Core (DPZE) — Profundus
 
-# Duprezo
-Duprezo (DPZE) — the modernised continuation of XNUVA, preserving its blockchain history, ownership and monetary policy, with RandomX v2 CPU mining, modular architecture and independent Golden Standard qualification.
+> [!IMPORTANT]
+> **Current software:** Download the [Duprezo Core v0.1.0-alpha](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) experimental alpha. The `main` branch contains the maintained modernised source; the immutable release tag identifies the published release and its provenance. Earlier XNUVA binaries and superseded development branches are historical references, not recommended versions for a new installation.
+
+**Experimental public mainnet alpha · Published 16 December 2026**
+
+Duprezo is an independent, pure proof-of-work cryptocurrency, continuing the historical XNUVA (XNUV) blockchain and preserving its genesis, ledger, ownership, monetary policy, addresses, wallets and configuration identifiers. No compulsory coin swap or new chain is involved.
+
+## Downloads
+
+| Platform | Package |
+| --- | --- |
+| Ubuntu Linux x86-64 | [TAR.GZ](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-linux-x86_64.tar.gz) |
+| Windows x86-64 | [TAR.GZ](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-windows-x86_64.tar.gz) |
+| macOS Apple Silicon ARM64 | [Portable ZIP](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-macos-arm64-portable.zip) |
+
+Verify the [SHA256SUMS](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/SHA256SUMS) before using any package. See the [release notes](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) for full scope and limitations. The macOS application is ad hoc signed, not Apple-notarised.
+
+> [!WARNING]
+> This is experimental software on the historical live mainnet, not a production-qualified release. Back up existing wallets securely and retain their original copies. Do not use the alpha for significant funds or merchant operations. Never disclose wallet files, private keys, passwords or recovery phrases.
+
+## Network and release status
+
+| Area | Current alpha |
+| --- | --- |
+| Proof of work | Historical RandomX V2, unchanged |
+| Difficulty | Historical ASERT, unchanged |
+| Quantum Shield | Scheduled to activate at mainnet block **9,000**; not yet active at the last verified height of 8,671 |
+| Wallet and GUI | Duprezo Core (DPZE); updated GUI branding and shared localisation |
+| Historical compatibility | Original genesis, ledger, wallet and address formats, ports, `xnuva:` payment URI, `.xnuva` directory and `xnuva.conf` |
+| Operational status | Both permanent project validators upgraded and synchronized to the same historical chain; post-upgrade sustained T620 mining remains under operational review |
+
+The published Ubuntu, Windows and macOS packages passed their scoped platform qualification. The historical wallet was tested using a disposable verified copy; the original wallet was preserved. Windows native startup, autostart isolation and GUI wallet tests passed. Protected mainnet payment acceptance and sustained mining remain separate operational demonstrations. Do not treat scheduled Shield activation as proof of live protection.
+
+## Source and qualification provenance
+
+- [Published alpha tag](https://github.com/Xnuva-Blockchain-Project/Duprezo/tree/v0.1.0-alpha)
+- [Ubuntu application source](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/82b54f73eeaccbb6e83cf14c5a0acc9dae661e1c) — [qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49786464066)
+- [Windows and macOS application source](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/81a3002c85982ebe29921e89a3cc545cccd57e55) — [compilation and portable macOS package](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49792459786)
+- [Windows native qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49802175377)
+- [Pinned shared modules](ProfundusModulePins.json) and [consolidated qualification record](docs/DPZ-REL-02-CONSOLIDATED.md)
+
+The application source for the three packages is identical apart from test-only and workflow changes between their respective source commits. Main branch documentation is reconciled after publication without rebuilding or changing the immutable alpha tag. Full production qualification is separate.
+
+[Project website](https://europazeus.org/) · [Blockchain explorer](https://ezhscan.com/) · [Report an issue](https://github.com/Xnuva-Blockchain-Project/Duprezo/issues) · [Archived 8 December modernisation announcement](https://github.com/Xnuva-Blockchain-Project/Duprezo/blob/f3874d0750ff9a1cdf74f428fe1712e27c403a61/README.md)
+
+## Historical Xnuva Core release reference
+
+The following dated XNUVA identity, launch and engineering information is retained as historical reference. Use the current Duprezo release information above for software installation and release status.
+
+## Roman heritage rebrand — 25 November 2026
+
+**Duprezo (DPZE)** is the selected future public identity of XNUVA (XNUV), inspired by the Roman Dupondius denomination. It supersedes the earlier intention to retain the XNUVA coin name. The current network and released software retain existing identifiers until a separately announced, qualified transition. Genesis, chain history, balances, keys and consensus are unchanged by this announcement. No swap, payment or new wallet is required. Formal trademark/domain clearance and independent AI association checks remain pending; naming selection is not a guarantee of uniqueness or financial value. See the [official identity register](https://europazeus.org/project-identity.html).
+
+## Official project identity and transparency
+
+Xnuva (XNUV) is maintained by the XNUVA Blockchain Project at https://github.com/Xnuva-Blockchain-Project/Xnuva. Similar names, tickers or logos do not establish affiliation with unrelated cryptocurrencies. Verify the exact repository, blockchain genesis and relevant checkpoints before attributing historical claims. Documented predecessor history and code ancestry remain relevant; this statement does not exclude legitimate independent criticism.
+
+**The project does not sell coins, conduct presales or solicit investment. Mining is the recommended way to obtain XNUV.** Mining has equipment and electricity costs and no guaranteed profitability. No financial returns, market value, liquidity or future exchange listing are promised. The project does not operate or promote an official exchange listing.
+
+- [Project identity](PROJECT_IDENTITY.md)
+- [Transparency policy](TRANSPARENCY.md)
+- [Machine-readable identity](project-identity.json)
+- [Plain-text AI reference](llms.txt)
+- [Official project identity register](https://europazeus.org/project-identity.html)
+- [EZHScan explorer](https://ezhscan.com/) (coverage may vary; verify against a synced node)
+
+
+<p align="center">
+  <img src="doc/assets/xnuva-coin.png" alt="Xnuva XNUV coin" width="160">
+</p>
+
+**Xnuva (XNUV)** is an independent Layer-1, Bitcoin-style UTXO blockchain using **RandomX v2 Proof of Work** and **ASERT difficulty adjustment**.
+
+Xnuva Core is derived from the Bitcoin Core codebase, but Xnuva is a separate network with its own genesis block, consensus parameters, monetary policy, addresses, ports and chain history.
+
+Official project website: **https://europazeus.org/**
+
+Project white paper: **[Xnuva Blockchain Project — Technical White Paper](WHITEPAPER.md)**
+
+Historical published client reference: **Xnuva Core v0.1.0**. The current Duprezo alpha is available above.
+
+## ⚠️ Important Scam Warning
+
+As interest in cryptocurrency projects grows, unofficial websites, social-media accounts, marketplaces or individuals may sometimes claim to sell, distribute or represent Xnuva (XNUV).
+
+**Please exercise appropriate caution and always verify information through official project channels.**
+
+The preferred way to obtain XNUV is to **mine it directly through the Xnuva blockchain network**, rather than purchasing coins from unknown individuals or unofficial third-party sellers. Mining allows coins to be obtained through the network's own consensus process without relying on an unknown intermediary.
+
+In particular:
+
+- Be cautious of unsolicited offers to buy or sell XNUV directly.
+- Do not assume that a website, exchange, seller or individual is affiliated with the project simply because they use the Xnuva name, logo or branding.
+- Never send cryptocurrency or money based solely on a private message, social-media post or unofficial website.
+- Never disclose your wallet seed phrase, private keys or passwords to anyone.
+- Download wallet and mining software only from this official GitHub repository or other download locations specifically identified by the project.
+- Verify announcements, releases and important information against the official project repository and website.
+- The project team will never ask for your wallet seed phrase or private keys.
+
+Cryptocurrency transactions are generally irreversible, so taking a few moments to independently verify an offer or communication can provide important protection.
+
+**If you are uncertain whether something is genuine, verify it through the project's official channels before sending funds or providing sensitive information.**
+
+## Mainnet status
+
+XNUV mainnet launched on **6 September 2026**.
+
+- Genesis hash: `0000410149e74469ea857100515f786d4bff7fdaf05863ca1b0948cf8f049f9f`
+- Block 1 hash: `c1430034fe105fae719ae896847b26a95b3e896973502ff1cdc5efaac93988a2`
+- Immutable launch tag: `xnuva-mainnet-genesis-20260906`
+- Immutable launch-source commit: `0d669d42e9810e0f5681d8b315a2bb1711265eb2`
+
+The launch tag is permanent and must not be moved or rewritten.
+
+## Consensus and monetary policy
+
+| Parameter | Xnuva |
+| --- | --- |
+| Ticker | XNUV |
+| Model | Bitcoin-style UTXO |
+| Proof of Work | RandomX v2 |
+| Block identity | SHA256d |
+| Target block time | 120 seconds |
+| Difficulty adjustment | ASERT |
+| ASERT half-life | 43,200 seconds |
+| Genesis subsidy | 0 XNUV |
+| Initial block subsidy | 25 XNUV |
+| Halving interval | 1,000,000 reward-bearing blocks |
+| Coinbase maturity | 100 blocks |
+| Amount precision | 8 decimals |
+| Smallest denomination | **Prince** |
+| 1 Prince | 0.00000001 XNUV |
+| `MAX_MONEY` | 50,000,000 XNUV |
+| Premine | None |
+| Founder/developer allocation | None |
+| ICO | None |
+| Tail emission | None |
+| SegWit | Enabled |
+| Taproot | Enabled |
+
+Genesis statement:
+
+> Xnuva begins: an open chain, fair issuance, no privileged allocation.
+
+## Denominations
+
+The smallest indivisible denomination of XNUV is officially named **Prince**.
+
+- **1 Prince = 0.00000001 XNUV**
+- **100,000,000 Prince = 1 XNUV**
+- The unit name is invariant in normal usage: for example, `1 Prince` and `250 Prince`.
+
+Prince is named in memory of **Prince the American Akita**. The naming is a terminology and display convention only; it does not change XNUV precision, monetary policy, serialized amounts, balances, or consensus rules.
+
+See [Prince — XNUV Atomic Unit](doc/prince-denomination.md).
+
+## Mainnet network identity
+
+- P2P port: **29444**
+- RPC port: **29544**
+- Local automatic onion-service listener: **29445**
+- Bech32 HRP: **xnuva**
+- URI scheme: **xnuva:**
+- P2P message magic: `e3 fc a7 92`
+- Primary public bootstrap node: **84.247.164.62:29444**
+
+Until compiled fixed-seed support is included in a client build, fresh nodes can bootstrap from the public node with:
+
+```ini
+addnode=84.247.164.62:29444
+```
+
+or at runtime:
+
+```bash
+xnuva-cli addnode "84.247.164.62:29444" onetry
+```
+
+## Binaries
+
+A normal build produces the Xnuva executables:
+
+- `xnuvad`
+- `xnuva-cli`
+- `xnuva-qt` (GUI where GUI support is enabled)
+- `xnuva-wallet`
+- `xnuva-tx`
+- `xnuva-util`
+
+The default data directory is `.xnuva` and the primary configuration file is `xnuva.conf`.
+
+## Mining
+
+The repository now includes `miner.sh`, a Linux helper for the built-in Xnuva **RandomX v2** RPC miner.
+
+The node must already be running with RPC enabled. The helper never starts `xnuvad` or `xnuva-qt` automatically. For the GUI, start Xnuva Core with `-server=1`.
+
+In the packaged v0.1.0 layout, `miner.sh` automatically uses `bin/xnuva-cli` and the adjacent `data` directory. It can also use an installed `xnuva-cli` and the default data directory, or explicit environment overrides.
+
+```bash
+chmod +x miner.sh
+
+./miner.sh --status
+./miner.sh
+```
+
+Useful modes:
+
+```bash
+./miner.sh --one
+./miner.sh --address <xnuva-address>
+./miner.sh --one --address <xnuva-address>
+```
+
+Continuous mode performs one `generatetoaddress 1 <address>` RPC mining request at a time and rechecks the Xnuva chain identity before the next block. The live tip is intentionally dynamic, so other miners may advance the chain while this miner is running.
+
+The helper verifies both the permanent Xnuva mainnet genesis and the qualified historical checkpoint at height 88. It does **not** require the current tip to remain at height 88.
+
+If no `--address` is supplied, the helper first uses `mining-address.txt` when present. Otherwise, when exactly one wallet is loaded, it creates a new Bech32 mining address and saves that public address locally. `mining-address.txt` is ignored by Git.
+
+On a GNOME desktop, normal continuous mode opens a dedicated **Xnuva RandomX Miner** terminal window so mining activity remains visible. `--status`, `--one` and `--help` stay in the terminal from which they were invoked.
+
+Optional overrides:
+
+```bash
+XNUVA_CLI=/path/to/xnuva-cli
+XNUVA_DATADIR=/path/to/data
+XNUVA_WALLET="wallet name"
+```
+
+Coinbase rewards require **100 confirmations** before they become spendable.
+
+## Building from source
+
+Xnuva Core is currently intended primarily for developers and experienced node operators.
+
+### Linux desktop wallet (Qt GUI)
+
+The normal CMake default is a command-line build. To build the desktop wallet, use the dedicated `xnuva-qt` configure preset; it explicitly enables the Qt GUI and disables optional IPC, USDT tracing and QR-code support so those optional dependencies are not required.
+
+On Ubuntu or Debian, install the build and Qt dependencies:
+
+```bash
+sudo apt-get update
+sudo apt-get install build-essential cmake pkgconf python3 \
+  libevent-dev libboost-dev libsqlite3-dev \
+  qt6-base-dev qt6-tools-dev qt6-l10n-tools qt6-tools-dev-tools libgl-dev
+```
+
+Configure and build the GUI wallet from the repository root:
+
+```bash
+cmake --preset xnuva-qt
+cmake --build build_xnuva_qt --target bitcoin-qt -j2
+```
+
+The resulting executable is `build_xnuva_qt/bin/xnuva-qt`.
+
+### Other build configurations
+
+Xnuva Core also supports the standard CMake build options for command-line nodes and developer builds. See [Unix build notes](doc/build-unix.md) and the [CMake preset list](CMakePresets.json).
+
+Platform-specific build documentation is available in the [doc directory](doc/).
+
+Xnuva Core v0.1.0 is the first qualified client release. Public seed infrastructure and additional platform installers continue as forward Git commits.
+
+## Launch documentation
+
+The exact launch state and immutable chain identity are recorded in:
+
+- [XNUVA-LAUNCH-STATE.md](XNUVA-LAUNCH-STATE.md)
+- [XNUVA-MAINNET-LAUNCH.md](XNUVA-MAINNET-LAUNCH.md)
+- [XNUVA-POST-LAUNCH.md](XNUVA-POST-LAUNCH.md)
+
+## Branding
+
+The permanent Duprezo Core identity uses an antique-bronze Roman aqueduct and shield emblem, with emerald green. The [currency emblem](doc/assets/duprezo-coin.png) and [wallet splash screen](src/qt/res/icons/xnuva-splash.png) do not embed a version, release stage or seasonal label. The wallet renders its current version and network at runtime.
+
+The historical XNUV coin artwork remains archived at [doc/assets/xnuva-coin.png](doc/assets/xnuva-coin.png). See [artwork provenance and compatibility boundaries](docs/CHRISTMAS_ALPHA_GUI_ARTWORK.md).
+
+## Development policy
+
+Mainnet genesis and the immutable launch tag are historical network anchors and must never be rewritten.
+
+Normal fixes, documentation changes, packaging work and other development continue as new commits on `main`.
+
+Any future consensus change must be introduced as an explicit coordinated network upgrade rather than by rewriting existing chain history.
+
+## License and upstream attribution
+
+Xnuva Core retains the applicable Bitcoin Core copyright notices and is distributed under the terms of the MIT license. See [COPYING](COPYING).
+
+Bitcoin Core provided the upstream codebase from which Xnuva Core was developed. Xnuva is an independent blockchain and is not the Bitcoin network.
+
+## Engineering Standards and Test Records
+
+This project's preservation, modernisation and release-qualification work is documented in the [Golden Standard Cryptocurrency Modernisation Handbook (GSH)](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation). The handbook is an engineering evidence register, **not** a declaration that a build, network or wallet is release-ready.
+
+- [XNUVA Core and its existing RandomX integration — history, checksums and qualification status](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation/blob/main/coins/XNUVA/README.md)
+- **[Optional node privacy: Tor, SOCKS5 and VPN setup](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation/blob/main/standards/NODE_PRIVACY_TOR_SOCKS5.md)** — practical guidance for operators. Privacy routing is optional; **Tor v3 compatibility and IP-leak safety have not yet been independently verified for this coin**. Follow version-specific checks before relying on it.
+- [Shared RandomX module standards](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation/blob/main/randomx/README.md) and [completed/outstanding test checklist](https://github.com/Xnuva-Blockchain-Project/Golden-Standard-Modernisation/blob/main/randomx/checklist.md)
+
+Tests and results are scoped to their own coin, exact source revision and environment. A PASS for another coin does not establish compatibility here. Follow the GSH's preservation, independent-verification and release-gating rules before any consensus, wallet or network change.
+
