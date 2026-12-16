@@ -1,49 +1,58 @@
 # Duprezo Core (DPZE) — Profundus
 
 > [!IMPORTANT]
-> **Current software:** Download the [Duprezo Core v0.1.0-alpha](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) experimental alpha. The `main` branch contains the maintained modernised source; the immutable release tag identifies the published release and its provenance. Earlier XNUVA binaries and superseded development branches are historical references, not recommended versions for a new installation.
+> **Current software:** Use the [Christmas Alpha v0.1.0-alpha](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) for downloads and the [main branch](https://github.com/Xnuva-Blockchain-Project/Duprezo/tree/main) for maintained source. Earlier release tags and superseded development branches are historical engineering checkpoints only, not supported versions for new installation or mining.
 
-**Experimental public mainnet alpha · Published 16 December 2026**
+**Christmas Alpha · v0.1.0-alpha · Published 16 December 2026**
 
-Duprezo is an independent, pure proof-of-work cryptocurrency, continuing the historical XNUVA (XNUV) blockchain and preserving its genesis, ledger, ownership, monetary policy, addresses, wallets and configuration identifiers. No compulsory coin swap or new chain is involved.
+Part of the [XNUVA Blockchain Project](https://github.com/Xnuva-Blockchain-Project).
 
-## Downloads
+Duprezo is an independently maintained, pure proof-of-work cryptocurrency continuing the historical XNUVA (XNUV) blockchain. Profundus is the current modernised source on `main`. This is an experimental alpha, not a production-certified release.
 
-| Platform | Package |
+## Download the Christmas Alpha
+
+All three platforms were published together from the same application implementation; the recorded source revisions differ only in test and workflow files.
+
+| Platform | Download |
 | --- | --- |
-| Ubuntu Linux x86-64 | [TAR.GZ](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-linux-x86_64.tar.gz) |
-| Windows x86-64 | [TAR.GZ](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-windows-x86_64.tar.gz) |
-| macOS Apple Silicon ARM64 | [Portable ZIP](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-macos-arm64-portable.zip) |
+| Ubuntu x86-64 | [Linux archive](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-linux-x86_64.tar.gz) |
+| Windows x86-64 | [Windows archive](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-windows-x86_64.tar.gz) |
+| Apple Silicon macOS ARM64 | [Portable application](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/duprezo-macos-arm64-portable.zip) |
 
-Verify the [SHA256SUMS](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/SHA256SUMS) before using any package. See the [release notes](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) for full scope and limitations. The macOS application is ad hoc signed, not Apple-notarised.
+[Official alpha release and release notes](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/tag/v0.1.0-alpha) · [SHA-256 checksums](https://github.com/Xnuva-Blockchain-Project/Duprezo/releases/download/v0.1.0-alpha/SHA256SUMS)
+
+Verify the published checksums before running the software. The macOS bundle is ad hoc signed, not Apple-notarised; Windows uses the non-IPC build. Ubuntu requires the runtime prerequisites in the [qualification workflow](.github/workflows/duprezo-alpha-build.yml).
 
 > [!WARNING]
-> This is experimental software on the historical live mainnet, not a production-qualified release. Back up existing wallets securely and retain their original copies. Do not use the alpha for significant funds or merchant operations. Never disclose wallet files, private keys, passwords or recovery phrases.
+> Experimental live-mainnet software. DPZE is real cryptocurrency and defects may cause permanent loss. Back up your existing wallets securely and retain original copies. Do not use this alpha for significant holdings or merchant operations. Never expose RPC to the internet. If the chain remains stalled, transactions may remain unconfirmed indefinitely. Official production qualification remains outstanding.
 
-## Network and release status
+## Quantum Shield and scheduled network milestones
 
-| Area | Current alpha |
+**Quantum Shield is scheduled at block 9,000; not yet active at the last verified height of 8,671.** Protected receiving and spending remain unavailable until confirmed activation and synchronisation safeguards pass. Ordinary historical outputs are not automatically protected. Network-wide enforcement requires coordinated upgrades of relevant validators and miners.
+
+| Height | Feature |
 | --- | --- |
-| Proof of work | Historical RandomX V2, unchanged |
-| Difficulty | Historical ASERT, unchanged |
-| Quantum Shield | Scheduled to activate at mainnet block **9,000**; not yet active at the last verified height of 8,671 |
-| Wallet and GUI | Duprezo Core (DPZE); updated GUI branding and shared localisation |
-| Historical compatibility | Original genesis, ledger, wallet and address formats, ports, `xnuva:` payment URI, `.xnuva` directory and `xnuva.conf` |
-| Operational status | Both permanent project validators upgraded and synchronized to the same historical chain; post-upgrade sustained T620 mining remains under operational review |
+| Historical chain | RandomX V2 and SegWit retained; ASERT difficulty unchanged |
+| 9,000 | Quantum Shield scheduled activation |
 
-The published Ubuntu, Windows and macOS packages passed their scoped platform qualification. The historical wallet was tested using a disposable verified copy; the original wallet was preserved. Windows native startup, autostart isolation and GUI wallet tests passed. Protected mainnet payment acceptance and sustained mining remain separate operational demonstrations. Do not treat scheduled Shield activation as proof of live protection.
+The project-operated Contabo and T620 validators have been upgraded and reconciled against the historical blockchain. Sustained post-upgrade mining and live protected payment acceptance remain operational follow-ups; they are not claimed as passed production gates.
 
-## Source and qualification provenance
+## Community CPU mining
 
-- [Published alpha tag](https://github.com/Xnuva-Blockchain-Project/Duprezo/tree/v0.1.0-alpha)
-- [Ubuntu application source](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/82b54f73eeaccbb6e83cf14c5a0acc9dae661e1c) — [qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49786464066)
-- [Windows and macOS application source](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/81a3002c85982ebe29921e89a3cc545cccd57e55) — [compilation and portable macOS package](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49792459786)
-- [Windows native qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49802175377)
-- [Pinned shared modules](ProfundusModulePins.json) and [consolidated qualification record](docs/DPZ-REL-02-CONSOLIDATED.md)
+The graphical wallet includes the native CPU mining interface. Start mining only after the node is connected, synchronised and has a sufficiently recent tip. The historical chain, ownership, coinbase subsidy, monetary limits and addresses remain unchanged. Mining rewards are not guaranteed.
 
-The application source for the three packages is identical apart from test-only and workflow changes between their respective source commits. Main branch documentation is reconciled after publication without rebuilding or changing the immutable alpha tag. Full production qualification is separate.
+## Historical compatibility and release provenance
 
-[Project website](https://europazeus.org/) · [Blockchain explorer](https://ezhscan.com/) · [Report an issue](https://github.com/Xnuva-Blockchain-Project/Duprezo/issues) · [Archived 8 December modernisation announcement](https://github.com/Xnuva-Blockchain-Project/Duprezo/blob/f3874d0750ff9a1cdf74f428fe1712e27c403a61/README.md)
+No coin swap, new chain or compulsory wallet transfer is required. The historical `xnuva:` URI, `.xnuva` directory, `xnuva.conf`, wallet identifiers and ports are retained. A disposable verified historical SQLite descriptor wallet was rescanned and reopened with its accounting preserved.
+
+- Ubuntu source: [`82b54f7`](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/82b54f73eeaccbb6e83cf14c5a0acc9dae661e1c) · [qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49786464066)
+- Windows/macOS source: [`81a3002`](https://github.com/Xnuva-Blockchain-Project/Duprezo/commit/81a3002c85982ebe29921e89a3cc545cccd57e55) · [compilation and native macOS packaging](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49792459786)
+- [Windows native qualification](https://github.com/Xnuva-Blockchain-Project/Duprezo/actions/runs/49802175377): autostart isolation and GUI wallet checks passed.
+- [Published release tag](https://github.com/Xnuva-Blockchain-Project/Duprezo/tree/v0.1.0-alpha) · [Pinned shared modules](ProfundusModulePins.json) · [Consolidated engineering record](docs/DPZ-REL-02-CONSOLIDATED.md)
+
+Some inherited fee-rate diagnostic labels remain. The current alpha source is maintained on `main`; the published tag and the three existing binaries are unchanged.
+
+[Project website](https://europazeus.org/) · [EZHScan blockchain explorer](https://ezhscan.com/) · [Report an issue](https://github.com/Xnuva-Blockchain-Project/Duprezo/issues)
 
 ## Historical Xnuva Core release reference
 
