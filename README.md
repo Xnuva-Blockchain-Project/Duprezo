@@ -7,14 +7,14 @@
 | Proof of work | Existing RandomX V2; common engine qualified for isolated native mining |
 | Difficulty | Existing ASERT, unchanged |
 | Shared code | Pinned ancestry, target/chainwork, atomic amount, fee ratio, transaction structure and Merkle modules; P08 equivalence qualification pending |
-| Quantum Shield | Isolated validation and wallet recovery candidate; no live activation |
+| Quantum Shield | Mainnet activation scheduled at block **9,000** in this experimental alpha candidate; not yet active at the verified height of 8,671 |
 | GUI | Duprezo Core, DPZE, Princeps/Principes; shared localisation candidate |
 | Compatibility | Existing genesis, chain history, addresses, wallets, network ports and configuration |
 | Final qualification | T620 offline full suite, independent historical replay, accounting, recovery and controlled network validation pending |
 
 Dependency versions are recorded in [ProfundusModulePins.json](ProfundusModulePins.json). Preparation for the T620 is described in [the Profundus qualification handover](doc/engineering-standards/DPZE-PROFUNDUS-009.md).
 
-The historical XNUVA release information below is retained for continuity. Legacy binaries, `xnuva:` payment URI, `.xnuva` data directory and `xnuva.conf` remain compatibility identifiers; do not rename or migrate a live wallet or node solely because of this development branch. No new production release or activation height is announced.
+The historical XNUVA release information below is retained for continuity. Legacy binaries, `xnuva:` payment URI, `.xnuva` data directory and `xnuva.conf` remain compatibility identifiers; do not rename or migrate a live wallet or node solely because of this development branch. The experimental alpha candidate schedules Quantum Shield activation at mainnet height **9,000** (previously 18,000); it is not a new production release, and scheduling is not proof of activation. Final package and operational qualification are pending.
 
 ## Historical Xnuva Core release reference
 
