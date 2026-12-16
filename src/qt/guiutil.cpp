@@ -509,24 +509,24 @@ bool LabelOutOfFocusEventFilter::eventFilter(QObject* watched, QEvent* event)
 #ifdef WIN32
 fs::path static StartupShortcutPath()
 {
-    ChainType chain = gArgs.GetChainType();
-    if (chain == ChainType::MAIN)
-        return GetSpecialFolderPath(CSIDL_STARTUP) / "Bitcoin.lnk";
-    if (chain == ChainType::TESTNET) // Remove this special case when testnet CBaseChainParams::DataDir() is incremented to "testnet4"
-        return GetSpecialFolderPath(CSIDL_STARTUP) / "Bitcoin (testnet).lnk";
-    return GetSpecialFolderPath(CSIDL_STARTUP) / fs::u8path(strprintf("Bitcoin (%s).lnk", ChainTypeToString(chain)));
+    const fs::path directory = GetSpecialFolderPath(CSIDL_STARTUP);
+    if (directory.empty()) return {};
+    // Do not inspect, migrate or remove legacy Bitcoin startup entries.
+    return directory / fs::u8path(strprintf("duprezo-%s.lnk", ChainTypeToString(gArgs.GetChainType())));
 }
 
 bool GetStartOnSystemStartup()
 {
-    // check for Bitcoin*.lnk
-    return fs::exists(StartupShortcutPath());
+    const fs::path path = StartupShortcutPath();
+    return !path.empty() && fs::exists(path);
 }
 
 bool SetStartOnSystemStartup(bool fAutoStart)
 {
-    // If the shortcut exists already, remove it for updating
-    fs::remove(StartupShortcutPath());
+    const fs::path path = StartupShortcutPath();
+    if (path.empty()) return false;
+    // Only update the Duprezo-owned entry for this network.
+    fs::remove(path);
 
     if (fAutoStart)
     {
@@ -563,11 +563,11 @@ bool SetStartOnSystemStartup(bool fAutoStart)
             if (SUCCEEDED(hres))
             {
                 // Save the link by calling IPersistFile::Save.
-                hres = ppf->Save(StartupShortcutPath().wstring().c_str(), TRUE);
+                hres = ppf->Save(path.wstring().c_str(), TRUE);
                 ppf->Release();
                 psl->Release();
                 CoUninitialize();
-                return true;
+                return SUCCEEDED(hres);
             }
             psl->Release();
         }
@@ -584,23 +584,25 @@ bool SetStartOnSystemStartup(bool fAutoStart)
 fs::path static GetAutostartDir()
 {
     char* pszConfigHome = getenv("XDG_CONFIG_HOME");
-    if (pszConfigHome) return fs::path(pszConfigHome) / "autostart";
+    if (pszConfigHome && *pszConfigHome) return fs::path(pszConfigHome) / "autostart";
     char* pszHome = getenv("HOME");
-    if (pszHome) return fs::path(pszHome) / ".config" / "autostart";
+    if (pszHome && *pszHome) return fs::path(pszHome) / ".config" / "autostart";
     return fs::path();
 }
 
 fs::path static GetAutostartFilePath()
 {
-    ChainType chain = gArgs.GetChainType();
-    if (chain == ChainType::MAIN)
-        return GetAutostartDir() / "bitcoin.desktop";
-    return GetAutostartDir() / fs::u8path(strprintf("bitcoin-%s.desktop", ChainTypeToString(chain)));
+    const fs::path directory = GetAutostartDir();
+    if (directory.empty()) return {};
+    // Historic data and URI names remain unchanged; only autostart is isolated.
+    return directory / fs::u8path(strprintf("duprezo-%s.desktop", ChainTypeToString(gArgs.GetChainType())));
 }
 
 bool GetStartOnSystemStartup()
 {
-    std::ifstream optionFile{GetAutostartFilePath().std_path()};
+    const fs::path path = GetAutostartFilePath();
+    if (path.empty()) return false;
+    std::ifstream optionFile{path.std_path()};
     if (!optionFile.good())
         return false;
     // Scan through file for "Hidden=true":
@@ -619,8 +621,10 @@ bool GetStartOnSystemStartup()
 
 bool SetStartOnSystemStartup(bool fAutoStart)
 {
+    const fs::path path = GetAutostartFilePath();
+    if (path.empty()) return false;
     if (!fAutoStart)
-        fs::remove(GetAutostartFilePath());
+        fs::remove(path);
     else
     {
         char pszExePath[MAX_PATH+1];
@@ -630,13 +634,13 @@ bool SetStartOnSystemStartup(bool fAutoStart)
         }
         pszExePath[r] = '\0';
 
-        fs::create_directories(GetAutostartDir());
+        fs::create_directories(path.parent_path());
 
-        std::ofstream optionFile{GetAutostartFilePath().std_path(), std::ios_base::out | std::ios_base::trunc};
+        std::ofstream optionFile{path.std_path(), std::ios_base::out | std::ios_base::trunc};
         if (!optionFile.good())
             return false;
         ChainType chain = gArgs.GetChainType();
-        // Write a bitcoin.desktop file to the autostart directory:
+        // Write only the Duprezo entry to the autostart directory:
         optionFile << "[Desktop Entry]\n";
         optionFile << "Type=Application\n";
         if (chain == ChainType::MAIN)
@@ -647,6 +651,7 @@ bool SetStartOnSystemStartup(bool fAutoStart)
         optionFile << "Terminal=false\n";
         optionFile << "Hidden=false\n";
         optionFile.close();
+        return optionFile.good();
     }
     return true;
 }

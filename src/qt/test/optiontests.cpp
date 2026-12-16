@@ -10,8 +10,18 @@
 #include <qt/guiutil.h>
 #include <qt/test/optiontests.h>
 #include <test/util/setup_common.h>
+#include <util/chaintype.h>
+#include <util/fs_helpers.h>
 
+#ifdef WIN32
+#include <shlobj.h>
+#endif
+
+#include <QFile>
+#include <QScopeGuard>
 #include <QSettings>
+#include <QStringList>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <univalue.h>
@@ -145,4 +155,80 @@ void OptionTests::extractFilter()
 
     filter = QString("Image (*.png *.jpg)");
     QCOMPARE(GUIUtil::ExtractFirstSuffixFromFilter(filter), "png");
+}
+
+void OptionTests::autostartIsolation()
+{
+#if defined(WIN32) || defined(Q_OS_LINUX)
+    // Opt in only on disposable CI users; never create fixtures in an operator's
+    // actual Windows startup directory during a routine developer test run.
+    if (!qEnvironmentVariableIsSet("DUPREZO_TEST_AUTOSTART")) QSKIP("Explicit autostart qualification required");
+
+    const QString network = QString::fromStdString(ChainTypeToString(gArgs.GetChainType()));
+#if defined(WIN32)
+    const QString directory = GUIUtil::PathToQString(GetSpecialFolderPath(CSIDL_STARTUP));
+    QVERIFY(!directory.isEmpty());
+    const QString own = directory + "/duprezo-" + network + ".lnk";
+    const QString other_network = network == "main" ? "regtest" : "main";
+    const QStringList legacy{directory + "/Bitcoin.lnk", directory + "/Bitcoin (" + (network == "test" ? QString("testnet") : network) + ").lnk", directory + "/duprezo-" + other_network + ".lnk"};
+#else
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const bool had_config = qEnvironmentVariableIsSet("XDG_CONFIG_HOME");
+    const QByteArray old_config = qgetenv("XDG_CONFIG_HOME");
+    const auto restore = qScopeGuard([&] {
+        if (had_config) qputenv("XDG_CONFIG_HOME", old_config);
+        else qunsetenv("XDG_CONFIG_HOME");
+    });
+    QVERIFY(qputenv("XDG_CONFIG_HOME", temp.path().toUtf8()));
+    const QString directory = temp.path() + "/autostart";
+    fs::create_directories(GUIUtil::QStringToPath(directory));
+    const QString own = directory + "/duprezo-" + network + ".desktop";
+    const QString other_network = network == "main" ? "regtest" : "main";
+    const QStringList legacy{directory + "/bitcoin.desktop", directory + "/bitcoin-" + network + ".desktop", directory + "/duprezo-" + other_network + ".desktop"};
+#endif
+    // Fail rather than overwrite any existing startup entries.
+    QVERIFY(!QFile::exists(own));
+    QStringList created;
+    const auto cleanup = qScopeGuard([&] {
+        GUIUtil::SetStartOnSystemStartup(false);
+        for (const QString& path : created) QFile::remove(path);
+    });
+    const QByteArray sentinel{"Unrelated startup entry; preserve exactly.\n"};
+    for (const QString& path : legacy) {
+        QVERIFY(!QFile::exists(path));
+        QFile unrelated(path);
+        QVERIFY(unrelated.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+        created.append(path);
+        QCOMPARE(unrelated.write(sentinel), qint64(sentinel.size()));
+        unrelated.close();
+    }
+    auto verify_legacy = [&] {
+        for (const QString& path : legacy) {
+            QFile unrelated(path);
+            if (!unrelated.open(QIODevice::ReadOnly) || unrelated.readAll() != sentinel) return false;
+        }
+        return true;
+    };
+
+    QVERIFY(!GUIUtil::GetStartOnSystemStartup());
+    QVERIFY(GUIUtil::SetStartOnSystemStartup(true));
+    QVERIFY(GUIUtil::GetStartOnSystemStartup());
+    QVERIFY(QFile::exists(own));
+    QVERIFY(verify_legacy());
+    QVERIFY(GUIUtil::SetStartOnSystemStartup(false));
+    QVERIFY(!GUIUtil::GetStartOnSystemStartup());
+    QVERIFY(!QFile::exists(own));
+    QVERIFY(verify_legacy());
+    QVERIFY(GUIUtil::SetStartOnSystemStartup(true));
+    OptionsModel options{m_node};
+    bilingual_str error;
+    QVERIFY(options.Init(error));
+    options.Reset();
+    QVERIFY(!GUIUtil::GetStartOnSystemStartup());
+    QVERIFY(!QFile::exists(own));
+    QVERIFY(verify_legacy());
+#else
+    QSKIP("Autostart is not implemented on this platform");
+#endif
 }

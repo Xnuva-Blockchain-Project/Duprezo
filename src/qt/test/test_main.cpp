@@ -24,6 +24,7 @@
 #include <QDebug>
 #include <QObject>
 #include <QSettings>
+#include <QStringList>
 #include <QTest>
 
 #include <functional>
@@ -78,25 +79,31 @@ int main(int argc, char* argv[])
         BitcoinApplication app;
         app.createNode(*init);
 
-        AppTests app_tests(app);
-        num_test_failures += QTest::qExec(&app_tests);
+        if (qEnvironmentVariableIsSet("DUPREZO_TEST_AUTOSTART")) {
+            OptionTests options_tests(app.node());
+            num_test_failures += QTest::qExec(&options_tests,
+                QStringList{"test_bitcoin-qt", "autostartIsolation"});
+        } else {
+            AppTests app_tests(app);
+            num_test_failures += QTest::qExec(&app_tests);
 
-        OptionTests options_tests(app.node());
-        num_test_failures += QTest::qExec(&options_tests);
+            OptionTests options_tests(app.node());
+            num_test_failures += QTest::qExec(&options_tests);
 
-        URITests test1;
-        num_test_failures += QTest::qExec(&test1);
+            URITests test1;
+            num_test_failures += QTest::qExec(&test1);
 
-        RPCNestedTests test3(app.node());
-        num_test_failures += QTest::qExec(&test3);
+            RPCNestedTests test3(app.node());
+            num_test_failures += QTest::qExec(&test3);
 
 #ifdef ENABLE_WALLET
-        WalletTests test5(app.node());
-        num_test_failures += QTest::qExec(&test5);
+            WalletTests test5(app.node());
+            num_test_failures += QTest::qExec(&test5);
 
-        AddressBookTests test6(app.node());
-        num_test_failures += QTest::qExec(&test6);
+            AddressBookTests test6(app.node());
+            num_test_failures += QTest::qExec(&test6);
 #endif
+        }
 
         if (num_test_failures) {
             qWarning("\nFailed tests: %d\n", num_test_failures);

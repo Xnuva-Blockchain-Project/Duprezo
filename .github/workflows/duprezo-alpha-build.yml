@@ -168,6 +168,8 @@ jobs:
         run: |
           set -euxo pipefail
           extra=()
+          qualification_tests=OFF
+          if [[ "$PLATFORM" != macos-arm64 ]]; then qualification_tests=ON; fi
           if [[ "$PLATFORM" == windows-x86_64 ]]; then
             extra+=(--toolchain "$PWD/depends/$HOST/toolchain.cmake" -DENABLE_IPC=OFF)
           elif [[ "$PLATFORM" == macos-arm64 ]]; then
@@ -181,7 +183,7 @@ jobs:
             -DDUPREZO_EXPERIMENTAL_BINARY_NAMES=ON -DBUILD_DAEMON=ON -DBUILD_CLI=ON -DBUILD_GUI=ON -DBUILD_WALLET_TOOL=ON \
             -DENABLE_WALLET=ON -DDUPREZO_ENABLE_QUANTUMSHIELD=ON \
             -DDUPREZO_NATIVE_CPU_MINING=ON -DXNUVA_SHARED_LOCALISATION=ON \
-            -DWITH_ZMQ=ON -DWITH_QRENCODE=ON -DBUILD_TESTS=OFF -DBUILD_TESTING=OFF \
+            -DWITH_ZMQ=ON -DWITH_QRENCODE=ON -DBUILD_TESTS="$qualification_tests" -DBUILD_TESTING="$qualification_tests" \
             ${extra[@]+"${extra[@]}"} 2>&1 | tee evidence/configure.log
           for flag in BUILD_DAEMON BUILD_CLI BUILD_GUI BUILD_WALLET_TOOL ENABLE_WALLET DUPREZO_ENABLE_QUANTUMSHIELD DUPREZO_NATIVE_CPU_MINING; do
             grep -qx "$flag:BOOL=ON" build/CMakeCache.txt
@@ -195,6 +197,28 @@ jobs:
           fi
           cp build/CMakeCache.txt evidence/
           cmake --build build --parallel 2 2>&1 | tee evidence/build.log
+      - name: Targeted Linux GUI autostart isolation
+        if: matrix.platform == 'ubuntu-x86_64'
+        run: |
+          set -euxo pipefail
+          HOME="$(mktemp -d)" DUPREZO_TEST_AUTOSTART=1 QT_QPA_PLATFORM=minimal build/bin/test_bitcoin-qt 2>&1 | tee evidence/autostart-isolation.txt
+          grep -E 'PASS.*autostartIsolation' evidence/autostart-isolation.txt
+      - name: Preserve exact Windows GUI test separately
+        if: matrix.platform == 'windows-x86_64'
+        run: |
+          set -euxo pipefail
+          mkdir -p gui-test
+          cp build/bin/test_bitcoin-qt.exe gui-test/
+          (cd gui-test; shasum -a 256 test_bitcoin-qt.exe > SHA256SUMS)
+          cp evidence/source-sha.txt gui-test/
+      - name: Upload Windows GUI test
+        if: matrix.platform == 'windows-x86_64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: duprezo-windows-gui-test
+          path: gui-test/
+          if-no-files-found: error
+          retention-days: 7
       - name: Collect qualification artifacts
         run: |
           set -euxo pipefail
@@ -235,10 +259,153 @@ jobs:
           path: qualification-*.tar.gz
           if-no-files-found: error
           retention-days: 7
+      - name: Relocate macOS application and verify native startup
+        if: matrix.platform == 'macos-arm64'
+        run: |
+          set -euxo pipefail
+          python3 programme/release/package-macos.py qualification evidence/packages.txt portable/Duprezo.app evidence
+          DEST="$(mktemp -d "$RUNNER_TEMP/duprezo-relocated.XXXXXX")"
+          ditto portable/Duprezo.app "$DEST/Duprezo.app"
+          APP="$DEST/Duprezo.app"
+          codesign --verify --deep --strict "$APP"
+          mkdir "$DEST/home"
+          for name in duprezod duprezo-cli duprezo-wallet duprezo-qt; do
+            env -i HOME="$DEST/home" PATH=/usr/bin:/bin:/usr/sbin:/sbin DYLD_PRINT_LIBRARIES=1 QT_QPA_PLATFORM=cocoa "$APP/Contents/MacOS/$name" --version > "evidence/$name-relocated-version.txt" 2> "evidence/$name-loaded-libraries.txt"
+            test -s "evidence/$name-relocated-version.txt"
+            test -s "evidence/$name-loaded-libraries.txt"
+            if grep -E '/opt/homebrew/|/usr/local/|/Users/runner/work/_temp/duprezo-(openssl|capnp)' "evidence/$name-loaded-libraries.txt"; then exit 1; fi
+          done
+          grep -F "$APP/Contents/PlugIns/platforms/libqcocoa.dylib" evidence/duprezo-qt-loaded-libraries.txt
+          mkdir portable-output
+          ditto -c -k --sequesterRsrc --keepParent "$APP" portable-output/duprezo-macos-arm64-portable.zip
+          CHECK="$(mktemp -d "$RUNNER_TEMP/duprezo-archive-check.XXXXXX")"
+          ditto -x -k portable-output/duprezo-macos-arm64-portable.zip "$CHECK"
+          codesign --verify --deep --strict --verbose=2 "$CHECK/Duprezo.app"
+          (cd "$CHECK/Duprezo.app"; shasum -a 256 -c "$GITHUB_WORKSPACE/evidence/packaged-mach-o-SHA256SUMS")
+          (cd portable-output; shasum -a 256 duprezo-macos-arm64-portable.zip > SHA256SUMS)
+          cp portable-output/SHA256SUMS evidence/portable-archive-SHA256SUMS
+          (cd qualification; shasum -a 256 -c SHA256SUMS)
+      - name: Upload macOS portable qualification package
+        if: matrix.platform == 'macos-arm64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: duprezo-portable-macos-arm64
+          path: portable-output/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Native Ubuntu executable and translation smoke
+        if: matrix.platform == 'ubuntu-x86_64'
+        run: |
+          set -euxo pipefail
+          qualification/duprezo-wallet --version | tee evidence/wallet-version.txt
+          QT_QPA_PLATFORM=offscreen qualification/duprezo-qt --version | tee evidence/gui-version.txt
+          python3 programme/release/verify-branding-translations.py qualification/duprezo-qt evidence
       - name: Upload engineering evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: evidence-${{ matrix.platform }}
           path: evidence/
+          retention-days: 14
+
+  windows-native-smoke:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && (inputs.platform == 'all' || inputs.platform == 'windows-and-macos' || inputs.platform == 'windows-x86_64' || github.event_name == 'push') }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Retrieve exact workflow artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $run = $env:GITHUB_RUN_ID
+          $source = $env:SOURCE_SHA
+          gh run download $run --repo $env:GITHUB_REPOSITORY --name qualification-windows-x86_64 --dir download
+          if ($LASTEXITCODE -ne 0) { throw 'Binary download failed' }
+          gh run download $run --repo $env:GITHUB_REPOSITORY --name evidence-windows-x86_64 --dir build-evidence
+          if ($LASTEXITCODE -ne 0) { throw 'Evidence download failed' }
+          if ((Get-Content build-evidence/source-sha.txt -Raw).Trim() -ne $source) { throw 'Source SHA mismatch' }
+          tar -xzf download/qualification-windows-x86_64.tar.gz
+          if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
+          New-Item -ItemType Directory -Path native-evidence | Out-Null
+          $source | Set-Content native-evidence/source-sha.txt
+          $env:SOURCE_SHA | Set-Content native-evidence/workflow-sha.txt
+          $run | Set-Content native-evidence/qualification-run.txt
+          $env:PROCESSOR_ARCHITECTURE | Set-Content native-evidence/architecture.txt
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Unexpected runtime architecture' }
+          $expected = @{}
+          foreach ($line in Get-Content qualification/SHA256SUMS) {
+            if ($line -notmatch '^([a-fA-F0-9]{64})  (duprezo(?:d|-cli|-qt|-wallet)\.exe)$') { throw "Invalid manifest entry: $line" }
+            if ($expected.ContainsKey($Matches[2])) { throw 'Duplicate checksum entry' }
+            $expected[$Matches[2]] = $Matches[1].ToLowerInvariant()
+          }
+          if ($expected.Count -ne 4) { throw 'Incomplete executable manifest' }
+          foreach ($name in @('duprezod','duprezo-cli','duprezo-qt','duprezo-wallet')) {
+            $exe = (Resolve-Path "qualification/$name.exe").Path
+            $actual = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected["$name.exe"]) { throw "Hash mismatch: $name" }
+            "$actual  $name.exe" | Add-Content native-evidence/SHA256SUMS
+            $arguments = @('--version')
+            if ($name -eq 'duprezo-qt') { $arguments += '-lang=en_US' }
+            $proc = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru -RedirectStandardOutput "native-evidence/$name.stdout.txt" -RedirectStandardError "native-evidence/$name.stderr.txt"
+            try {
+              if ($name -eq 'duprezo-qt') {
+                # Windows Qt --version intentionally opens the modal About dialog.
+                # Require the expected window owned by this exact process, close
+                # it normally, then require a successful process exit.
+                $deadline = [DateTime]::UtcNow.AddSeconds(30)
+                $seen = $false
+                do {
+                  $proc.Refresh()
+                  if ($proc.HasExited) { throw 'GUI exited before expected About dialog was observed' }
+                  $title = $proc.MainWindowTitle
+                  if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $title -eq 'About Duprezo Core') {
+                    "pid=$($proc.Id) title=$title handle=$($proc.MainWindowHandle)" | Set-Content native-evidence/gui-dialog.txt
+                    if (-not $proc.CloseMainWindow()) { throw 'Expected About dialog could not be closed normally' }
+                    $seen = $true
+                    break
+                  }
+                  Start-Sleep -Milliseconds 200
+                } while ([DateTime]::UtcNow -lt $deadline)
+                if (-not $seen) { throw "Expected About Duprezo Core dialog not observed; last title: $title" }
+              }
+              if (-not $proc.WaitForExit(30000)) { throw "Startup timed out: $name" }
+              "$name exit=$($proc.ExitCode)" | Add-Content native-evidence/runtime.txt
+              if ($proc.ExitCode -ne 0) { throw "Native startup failed: $name ($($proc.ExitCode))" }
+            } finally {
+              if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+            }
+          }
+      - name: Native Windows GUI autostart isolation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          DUPREZO_TEST_AUTOSTART: '1'
+          QT_QPA_PLATFORM: windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name duprezo-windows-gui-test --dir gui-test
+          if ($LASTEXITCODE -ne 0) { throw 'GUI test download failed' }
+          if ((Get-Content gui-test/source-sha.txt -Raw).Trim() -ne $env:SOURCE_SHA) { throw 'GUI test SHA mismatch' }
+          $line = (Get-Content gui-test/SHA256SUMS -Raw).Trim()
+          if ($line -notmatch '^([a-fA-F0-9]{64})  test_bitcoin-qt\.exe$') { throw 'Invalid GUI test manifest' }
+          if ((Get-FileHash gui-test/test_bitcoin-qt.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Matches[1].ToLowerInvariant()) { throw 'GUI test binary hash mismatch' }
+          & gui-test/test_bitcoin-qt.exe 2>&1 | Tee-Object -FilePath native-evidence/autostart-isolation.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native autostart qualification failed' }
+          if ((Get-Content native-evidence/autostart-isolation.txt -Raw) -notmatch 'PASS.*autostartIsolation') { throw 'No autostart isolation PASS recorded' }
+      - name: Upload native Windows evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: duprezo-native-windows-smoke
+          path: native-evidence/
+          if-no-files-found: warn
           retention-days: 14
